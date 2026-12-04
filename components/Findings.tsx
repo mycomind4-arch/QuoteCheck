@@ -2,7 +2,8 @@
 import { useMemo, useState } from "react";
 import { fmt } from "@/lib/money";
 import type { Analysis, Finding, FindingKind } from "@/lib/types";
-import { SEV, SevChip, SectionTitle } from "./ui";
+import { SEV } from "./ui";
+import { CONFIDENCE_HINT, confidenceOf } from "./metrics";
 
 const KIND: Record<FindingKind, string> = {
   math: "Math", exclusion: "Left out", scope_gap: "Not mentioned", red_flag: "Red flag",
@@ -13,38 +14,45 @@ const FILTERS: { key: "all" | FindingKind; label: string }[] = [
   { key: "exclusion", label: "Left out" }, { key: "scope_gap", label: "Not mentioned" }, { key: "allowance", label: "Allowances" }, { key: "payment_term", label: "Payment" },
 ];
 
-function Card({ f, i }: { f: Finding; i: number }) {
-  const [open, setOpen] = useState(f.severity === "critical");
+function Row({ f, onEvidence }: { f: Finding; onEvidence: (f: Finding) => void }) {
+  const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const confidence = confidenceOf(f);
   return (
-    <article className="sheet relative animate-rise overflow-hidden" style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
-      <span className={`absolute inset-y-0 left-0 w-1.5 ${SEV[f.severity].bar}`} />
-      <button onClick={() => setOpen(!open)} aria-expanded={open} className="focus-ring flex w-full items-start gap-4 px-6 py-4 text-left">
-        <div className="min-w-0 flex-1">
-          <div className="mb-1.5 flex flex-wrap items-center gap-2">
-            <SevChip sev={f.severity} />
-            <span className="eyebrow">{KIND[f.kind]}</span>
-            {f.ai && <span className="inline-flex items-center gap-1 rounded-sm border border-navy/40 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[.14em] text-navy" title="Found by the AI reviewer. Its quote was verified against your document.">AI-assisted</span>}
-            {f.page && <span className="eyebrow">· page {f.page}</span>}
-            {f.exposureCents ? <span className="num text-xs font-semibold text-pencil">· up to {fmt(f.exposureCents)} at stake</span> : null}
+    <article className="border-b border-line last:border-0">
+      <div className="flex items-start gap-3 px-4 py-3.5 sm:px-5">
+        <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${SEV[f.severity].dot}`} aria-hidden />
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="focus-ring min-w-0 flex-1 rounded-md text-left">
+          <h3 className="text-[14px] font-semibold leading-snug text-ink">{f.title}</h3>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-mute">
+            <span>{KIND[f.kind]}</span>
+            {f.page ? <span className="num">· p{f.page}</span> : null}
+            {f.exposureCents ? <span className="num font-medium text-risk">· up to {fmt(f.exposureCents)}</span> : null}
+            {f.ai && <span className="pill border border-line bg-page px-1.5 py-0 text-[10px] font-medium text-ink-soft" title="Found by the AI reviewer. Its quote was verified against your document.">AI-assisted</span>}
+            <span className="num rounded bg-page-deep px-1.5 py-0.5 text-[10px] font-medium text-ink-soft" title={CONFIDENCE_HINT}>Confidence {confidence}%</span>
           </div>
-          <h3 className="font-display text-xl font-semibold leading-snug">{f.title}</h3>
-        </div>
-        <svg className={`mt-2 h-5 w-5 shrink-0 text-ink-mute transition-transform ${open ? "rotate-180" : ""}`} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M5 8l5 5 5-5" /></svg>
-      </button>
+        </button>
+        <button type="button" onClick={() => { setOpen(true); onEvidence(f); }}
+          className="focus-ring shrink-0 rounded-md border border-line px-2.5 py-1.5 text-[11px] font-medium text-brand transition hover:border-brand-line hover:bg-brand-soft">
+          View evidence
+        </button>
+      </div>
       {open && (
-        <div className="space-y-4 px-6 pb-5 pl-6">
+        <div className="space-y-3 border-t border-line/70 bg-page/40 px-4 pb-4 pt-3 sm:px-5">
           {f.quote && (
-            <blockquote className="border-l-2 border-pencil bg-paper-deep/60 px-4 py-3 font-mono text-[13px] leading-relaxed text-ink-soft">
-              <span className="eyebrow mb-1 block !text-pencil">Verbatim from your quote{f.page ? `, page ${f.page}` : ""}{f.ai ? " (verified)" : ""}</span>“{f.quote}”
+            <blockquote className="rounded-lg border border-sand-line bg-sand px-3 py-2.5 font-mono text-[12px] leading-relaxed text-ink">
+              <span className="label mb-1 block text-sand-ink">Verbatim from your quote{f.page ? `, page ${f.page}` : ""}{f.ai ? " (verified)" : ""}</span>
+              “{f.quote}”
             </blockquote>
           )}
-          <p className="max-w-3xl text-[15px] leading-relaxed text-ink-soft"><span className="font-semibold text-ink">Why it matters. </span>{f.why}</p>
+          <p className="text-[13px] leading-relaxed text-ink-soft"><span className="font-semibold text-ink">Why it matters. </span>{f.why}</p>
           {f.ask && (
-            <div className="flex items-start justify-between gap-4 rounded-sm bg-navy px-4 py-3 text-paper">
-              <p className="text-[14px] leading-relaxed"><span className="eyebrow mr-2 !text-paper/60">Ask them</span>{f.ask}</p>
-              <button onClick={() => { navigator.clipboard?.writeText(f.ask!); setCopied(true); setTimeout(() => setCopied(false), 1400); }}
-                className="focus-ring shrink-0 rounded-sm border border-paper/30 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest hover:bg-paper/10">{copied ? "Copied" : "Copy"}</button>
+            <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg bg-shell px-3.5 py-3 text-white">
+              <p className="min-w-0 flex-1 text-[13px] leading-relaxed"><span className="label mr-2 text-white/60">Ask them</span>{f.ask}</p>
+              <button type="button" onClick={() => { navigator.clipboard?.writeText(f.ask!); setCopied(true); setTimeout(() => setCopied(false), 1400); }}
+                className="focus-ring shrink-0 rounded-md border border-white/25 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-white/90 hover:bg-white/10">
+                {copied ? "Copied" : "Copy"}
+              </button>
             </div>
           )}
         </div>
@@ -53,34 +61,57 @@ function Card({ f, i }: { f: Finding; i: number }) {
   );
 }
 
-export function FindingsSection({ a }: { a: Analysis }) {
+export function FindingsSection({ a, onEvidence, limit }: { a: Analysis; onEvidence?: (f: Finding) => void; limit?: number }) {
   const [filter, setFilter] = useState<"all" | FindingKind>("all");
-  const list = useMemo(() => a.findings.filter((f) => f.severity !== "info" && (filter === "all" || f.kind === filter)), [a.findings, filter]);
+  const [showAll, setShowAll] = useState(false);
+  const review = useMemo(() => a.findings.filter((f) => f.severity !== "info"), [a.findings]);
+  const list = useMemo(() => review.filter((f) => filter === "all" || f.kind === filter), [review, filter]);
   const counts = useMemo(() => {
-    const m: Record<string, number> = { all: a.findings.filter((f) => f.severity !== "info").length };
-    for (const f of a.findings) if (f.severity !== "info") m[f.kind] = (m[f.kind] ?? 0) + 1;
+    const m: Record<string, number> = { all: review.length };
+    for (const f of review) m[f.kind] = (m[f.kind] ?? 0) + 1;
     return m;
-  }, [a.findings]);
+  }, [review]);
   const notes = a.findings.filter((f) => f.severity === "info");
+
   return (
     <section id="findings" className="scroll-mt-24">
-      <SectionTitle n="03" title="What to look at before you sign" sub="Each finding quotes your document or explains what it never mentions." />
-      <div className="mb-6 flex flex-wrap gap-2" role="tablist">
-        {FILTERS.filter((f) => f.key === "all" || counts[f.key]).map((f) => (
-          <button key={f.key} role="tab" aria-selected={filter === f.key} onClick={() => setFilter(f.key)}
-            className={`focus-ring rounded-full border px-3.5 py-1.5 text-sm transition ${filter === f.key ? "border-ink bg-ink text-paper" : "border-paper-line bg-paper-card hover:border-ink"}`}>
-            {f.label} <span className="num ml-1 text-xs opacity-60">{counts[f.key] ?? 0}</span>
-          </button>
-        ))}
-      </div>
-      {list.length === 0 ? (
-        <div className="sheet p-10 text-center"><p className="font-display text-2xl">Nothing flagged here.</p><p className="mt-1 text-ink-soft">That is a good sign, but always read the contract itself.</p></div>
-      ) : <div className="space-y-3">{list.map((f, i) => <Card key={f.id} f={f} i={i} />)}</div>}
-      {notes.length > 0 && (
-        <div className="mt-6 border border-moss/30 bg-moss-soft/40 p-4 text-sm text-ink-soft">
-          <span className="eyebrow mr-2 !text-moss">Minor notes</span>
-          {notes.map((n) => n.title).join(" · ")}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-baseline gap-2">
+          <h2 className="text-[15px] font-semibold tracking-tight text-ink">Investigation findings</h2>
+          <span className="num rounded-full bg-page-deep px-2 py-0.5 text-[11px] font-medium text-ink-soft">{review.length}</span>
         </div>
+        <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5" role="tablist" aria-label="Filter findings">
+          {FILTERS.filter((f) => f.key === "all" || counts[f.key]).map((f) => (
+            <button key={f.key} role="tab" aria-selected={filter === f.key} onClick={() => setFilter(f.key)}
+              className={`focus-ring shrink-0 rounded-full border px-2.5 py-1.5 text-[11px] font-medium leading-4 transition ${filter === f.key ? "border-brand bg-brand-soft text-brand-deep" : "border-line bg-card text-ink-soft hover:border-line-strong"}`}>
+              {f.label} <span className="num opacity-60">{counts[f.key] ?? 0}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {list.length === 0 ? (
+        <div className="rounded-xl border border-ok-line bg-ok-soft/60 p-6 text-center">
+          <p className="text-[14px] font-semibold text-ink">Nothing flagged here.</p>
+          <p className="mt-1 text-[12px] text-ink-soft">That is a good sign, but always read the contract itself.</p>
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-xl border border-line bg-card">
+          {(limit && !showAll ? list.slice(0, limit) : list).map((f) => <Row key={f.id} f={f} onEvidence={onEvidence ?? (() => {})} />)}
+          {limit && !showAll && list.length > limit && (
+            <button type="button" onClick={() => setShowAll(true)}
+              className="focus-ring flex w-full items-center justify-center gap-1.5 bg-page/50 px-4 py-2.5 text-[12px] font-medium text-brand transition hover:bg-page">
+              Show all {list.length} findings
+              <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M5 8l5 5 5-5" /></svg>
+            </button>
+          )}
+        </div>
+      )}
+
+      {notes.length > 0 && (
+        <p className="mt-3 rounded-lg border border-ok-line bg-ok-soft/50 px-3.5 py-2.5 text-[12px] leading-relaxed text-ink-soft">
+          <span className="label mr-2 text-ok">Minor notes</span>{notes.map((n) => n.title).join(" · ")}
+        </p>
       )}
     </section>
   );
