@@ -10,6 +10,14 @@ export const metadata: Metadata = {
   title: "QuoteCheck — know what a contractor quote really says",
   description:
     "Drop in a contractor quote. QuoteCheck reconciles the math, finds what was left out, flags red flags, and writes the questions to ask. Private: your document never leaves your browser.",
+  icons: { icon: "/brand/quotecheck-mark.png" },
+  openGraph: {
+    title: "QuoteCheck — The number on the quote is never the whole story",
+    description: "A second opinion on contractor quotes. Check the math, find missing scope, and know what to ask before you sign.",
+    images: [{ url: "/social-share-card.webp", width: 768, height: 432, alt: "QuoteCheck contractor estimate review" }],
+    type: "website",
+  },
+  twitter: { card: "summary_large_image", images: ["/social-share-card.webp"] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

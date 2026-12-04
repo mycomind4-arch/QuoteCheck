@@ -115,6 +115,9 @@ function Landing({ busy, progress, error, onFiles, onPaste, onSample }: {
               <li key={t} className="flex gap-3"><svg className="mt-1 h-4 w-4 shrink-0 text-pencil" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M4 10.5l4 4 8-9" /></svg>{t}</li>
             ))}
           </ul>
+          <figure className="mt-8 max-w-[520px] overflow-hidden border border-paper-line/70 bg-paper-card shadow-sheet">
+            <img src="/hero-quote-review.webp" alt="A contractor roofing estimate marked up with a red pencil, highlighting the total and fine print" className="block h-auto w-full" width="768" height="432" fetchPriority="high" />
+          </figure>
         </div>
         <div className="animate-rise [animation-delay:150ms]">
           <Uploader onFiles={onFiles} onPaste={onPaste} busy={busy} progress={progress} />
@@ -140,7 +143,8 @@ function Landing({ busy, progress, error, onFiles, onPaste, onSample }: {
       <section className="mx-auto max-w-6xl px-5 py-20">
         <p className="eyebrow mb-3">How it works</p>
         <h2 className="max-w-2xl font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Four checks a careful accountant would run.</h2>
-        <div className="mt-12 grid gap-px border border-ink bg-ink sm:grid-cols-2 lg:grid-cols-4">
+        <img src="/how-it-works-steps.webp" alt="Four illustrated steps: inspect the quote, reconcile the arithmetic, flag a risk, and prepare questions" className="mt-8 block h-auto w-full border border-paper-line/70 bg-paper-card" width="768" height="256" loading="lazy" />
+        <div className="mt-8 grid gap-px border border-ink bg-ink sm:grid-cols-2 lg:grid-cols-4">
           {[["01", "Read", "Extracts text page by page, with OCR for scanned paper quotes."], ["02", "Reconcile", "Classifies every amount as charge, subtotal, tax, total or payment, then proves each total."], ["03", "Probe", "Finds exclusions, allowances, red flags, and the topics your trade says a quote must cover."], ["04", "Ask", "Turns every finding into a specific question you can send to the contractor."]].map(([n, t, d]) => (
             <div key={n} className="bg-paper-card p-7"><div className="num text-sm text-pencil">{n}</div><h3 className="mt-6 font-display text-2xl font-semibold">{t}</h3><p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{d}</p></div>
           ))}
