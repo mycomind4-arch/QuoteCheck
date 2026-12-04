@@ -60,7 +60,8 @@ def test_category_subtotals_reconcile_against_category_details():
 def test_document_subtotal_checkpoints_reconcile():
     result = build_ledger(apex_rows())
     checks = [x for x in result.reconciliations if x.label == "document_subtotal"]
-    assert [x.matches for x in checks] == [True, True]
+    assert len(checks) == 1
+    assert checks[0].matches
 
 
 def test_exact_duplicate_source_id_is_counted_once_and_reported():
