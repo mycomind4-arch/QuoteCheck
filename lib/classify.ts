@@ -25,7 +25,7 @@ interface Rule {
 const RULES: Rule[] = [
   {
     type: "informational",
-    re: /\b(tax\s+(credit|incentive|rebate|deduction|exempt(ion)?)|federal\s+(credit|incentive)|utility\s+(rebate|incentive)|may\s+(qualify|apply)|could\s+(qualify|save)|potential(ly)?\s+(savings|credit|rebate)|estimated\s+(savings|rebate|credit)|energy\s+star\s+(rebate|credit)|financing|monthly\s+payment|per\s+month|apr\b)/i,
+    re: /\b(general\s+liability\s+(?:insurance|coverage)|workers'?\s+compensation(?:\s+insurance)?|insurance\s+(?:coverage|policy)\s+limit|coverage\s+limit|policy\s+limit|insured\s+(?:for|up\s+to)|bond(?:ed|ing)\s+(?:for|limit|coverage)|tax\s+(credit|incentive|rebate|deduction|exempt(ion)?)|federal\s+(credit|incentive)|utility\s+(rebate|incentive)|may\s+(qualify|apply)|could\s+(qualify|save)|potential(ly)?\s+(savings|credit|rebate)|estimated\s+(savings|rebate|credit)|energy\s+star\s+(rebate|credit)|financing|monthly\s+payment|per\s+month|apr\b)/i,
     reason: "Speculative incentive, financing figure, or estimate: not a billed amount, so it does not change the total",
   },
   {
@@ -83,11 +83,20 @@ const RULES: Rule[] = [
 const NON_AMOUNT_HINT =
   /\b(license|lic\.?|phone|tel|fax|zip|invoice\s*#|quote\s*#|estimate\s*#|ref|account|policy|claim|permit\s*#|po\s*#|page\s+\d+\s+of|year|warranty|yr|years|sq\.?\s*ft|square\s+feet)\b/i;
 
+const PAYMENT_MILESTONE =
+  /\\b(?:materials?|equipment)\\s+delivery\\b|\\bjob\\s+start\\b|\\btear[-\\s]?off\\s+completion\\b|\\b(?:at|upon|on)\\s+(?:delivery|job\\s+start|completion|signing|acceptance|tear[-\\s]?off)\\b/i;
+const PERCENTAGE = /\\b\\d{1,3}(?:\\.\\d+)?\\s*%/;
+
 export function classifyLine(
   text: string,
   amountCents: number
 ): { type: RowType; reason: string } {
   const t = text.toLowerCase();
+  // A percentage tied to a project milestone is a staged payment, even when
+  // the milestone wording ("materials delivery / job start") also resembles a fee.
+  if (PERCENTAGE.test(t) && PAYMENT_MILESTONE.test(t)) {
+    return { type: "payment", reason: "Percentage-based milestone payment: a portion of the quoted price, not an additional charge" };
+  }
   for (const rule of RULES) {
     if (rule.re.test(t)) return { type: rule.type, reason: rule.reason };
   }
