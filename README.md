@@ -52,11 +52,29 @@ npm run preview
 
 See [docs/DEPLOY.md](docs/DEPLOY.md).
 
+## Interface
+
+The app is a dashboard shell around one analysis workspace:
+
+| Surface | What it holds |
+|---|---|
+| **Top bar** | Wordmark and tagline, primary tabs (Analyze, Compare, My Reports), Pro slot, account/privacy entry. |
+| **Sidebar** | Workspace nav, an expandable Industries list (the trade checks run automatically; the list only sets focus), Help & Resources, and the local-first note. Collapses into a drawer under `lg`. |
+| **Analyze Quote** | Two columns: the document pane (page-by-page text as read from the PDF, zoom, page thumbnails, evidence highlighting) and the report panel. |
+| **Report panel** | Four tabs: Investigation Report (summary, four headline metrics, findings with confidence and *View evidence*, suggested question, actions), Line-Item Analysis (the ledger), Price Insights (where the money goes, reconciliation), Recommendations (the question list). |
+| **Compare Quotes** | Verdict banner, per-bid cards, and a difference table; each quote can be reopened in the workspace. |
+| **My Reports / Dashboard** | Session-only lists of the quotes analyzed in this tab. Nothing is persisted, by design. |
+
+Design tokens live in `tailwind.config.ts` (deep-navy chrome, cool paper background, teal for action and
+confidence, sand for anything that needs a human to look at it) with shared primitives in
+`components/ui.tsx`. `components/metrics.ts` maps engine output onto the four headline readings; it never
+changes a total, a finding, or the trust score.
+
 ## Layout
 
 ```
-app/            Next.js app router (page, layout, /api/review)
-components/     Gauge, Findings, Compare, Report, AiPanel, Uploader
+app/            Next.js app router (page, layout, /privacy, /api/review)
+components/     AppShell, DocumentViewer, AnalysisPanel, Findings, Ledger, PriceInsights, Compare, Report, AiPanel, Uploader, ui, metrics
 lib/            money, classify, ledger, findings, trades, score, compare, extract (PDF/OCR), ai-*
 tests/          vitest suites + puppeteer e2e/layout drivers
 reference/      vendored BidReader (MIT) used as a reference for extraction and exclusion ideas

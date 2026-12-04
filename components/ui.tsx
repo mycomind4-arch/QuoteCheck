@@ -1,62 +1,33 @@
 "use client";
 import type { Severity } from "@/lib/types";
 
-export const SEV: Record<Severity, { label: string; chip: string; bar: string; dot: string }> = {
-  critical: { label: "Critical", chip: "bg-pencil text-paper-card", bar: "bg-pencil", dot: "bg-pencil" },
-  high: { label: "High", chip: "bg-pencil-soft text-pencil-deep", bar: "bg-pencil/70", dot: "bg-pencil/80" },
-  medium: { label: "Medium", chip: "bg-amber-soft text-amber", bar: "bg-amber", dot: "bg-amber" },
-  low: { label: "Low", chip: "bg-paper-deep text-ink-soft", bar: "bg-ink-mute/50", dot: "bg-ink-mute" },
-  info: { label: "Note", chip: "bg-moss-soft text-moss", bar: "bg-moss/60", dot: "bg-moss" },
+/** Severity language shared by every surface: risk red, warning sand, positive green. */
+export const SEV: Record<Severity, { label: string; chip: string; bar: string; dot: string; text: string }> = {
+  critical: { label: "Critical", chip: "bg-risk text-white", bar: "bg-risk", dot: "bg-risk", text: "text-risk" },
+  high: { label: "High", chip: "bg-risk-soft text-risk", bar: "bg-risk/70", dot: "bg-risk/80", text: "text-risk" },
+  medium: { label: "Medium", chip: "bg-warn-soft text-warn", bar: "bg-warn", dot: "bg-warn", text: "text-warn" },
+  low: { label: "Low", chip: "bg-page-deep text-ink-soft", bar: "bg-ink-mute/50", dot: "bg-ink-mute", text: "text-ink-mute" },
+  info: { label: "Note", chip: "bg-ok-soft text-ok", bar: "bg-ok/60", dot: "bg-ok", text: "text-ok" },
 };
 
-export function SevChip({ sev }: { sev: Severity }) {
+export function Logo({ className = "", compact = false }: { className?: string; compact?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[.14em] ${SEV[sev].chip}`}>
-      {SEV[sev].label}
+    <span className={`flex items-center gap-2.5 ${className}`}>
+      <img src="/brand/quotecheck-mark.png" width="28" height="28" alt="" aria-hidden="true" className="h-7 w-7 object-contain" />
+      <span className="flex items-baseline gap-1.5">
+        <span className="text-[17px] font-semibold tracking-tight">QuoteCheck</span>
+        {!compact && <span className="rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-[.08em]">AI</span>}
+      </span>
     </span>
   );
 }
 
-export function Logo({ className = "" }: { className?: string }) {
+/** Horizontal progress meter used by the confidence / coverage metrics. */
+export function Meter({ value, tone = "brand" }: { value: number; tone?: "brand" | "ok" | "warn" | "risk" }) {
+  const color = tone === "ok" ? "bg-ok" : tone === "warn" ? "bg-warn" : tone === "risk" ? "bg-risk" : "bg-brand";
   return (
-    <div className={`flex items-center gap-2.5 ${className}`}>
-      <img src="/brand/quotecheck-mark.png" width="30" height="30" alt="" aria-hidden="true" className="h-[30px] w-[30px] object-contain" />
-      <span className="font-display text-[22px] font-semibold tracking-tight">QuoteCheck</span>
-    </div>
-  );
-}
-
-export function Gauge({ value, grade }: { value: number; grade: string }) {
-  const r = 78, c = 2 * Math.PI * r, arc = 0.75;
-  const len = c * arc;
-  const color = value >= 78 ? "#2F5D3A" : value >= 62 ? "#B8791A" : "#D63A1F";
-  return (
-    <div className="relative mx-auto h-[220px] w-[220px]" role="img" aria-label={`Trust score ${value} out of 100, grade ${grade}`}>
-      <svg viewBox="0 0 200 200" className="h-full w-full -rotate-[225deg]">
-        <circle cx="100" cy="100" r={r} fill="none" stroke="#D9CFB9" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${len} ${c}`} />
-        <circle cx="100" cy="100" r={r} fill="none" stroke={color} strokeWidth="10" strokeLinecap="round"
-          strokeDasharray={`${len} ${c}`} strokeDashoffset={len} className="animate-draw"
-          style={{ ["--to" as string]: len * (1 - value / 100), strokeDashoffset: len, animation: "none" }}
-          ref={(el) => { if (el) { el.getBoundingClientRect(); el.style.transition = "stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1) .2s"; el.style.strokeDashoffset = String(len * (1 - value / 100)); } }}
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <div className="eyebrow">Trust score</div>
-        <div className="num font-display text-[64px] font-semibold leading-none">{value}</div>
-        <div className="mt-1 font-display text-lg italic text-ink-soft">grade <span className="not-italic font-semibold" style={{ color }}>{grade}</span></div>
-      </div>
-    </div>
-  );
-}
-
-export function SectionTitle({ n, title, sub }: { n: string; title: string; sub?: string }) {
-  return (
-    <div className="mb-6 flex items-end justify-between gap-4 border-b border-ink pb-3">
-      <div className="flex items-baseline gap-4">
-        <span className="num text-sm text-pencil">{n}</span>
-        <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
-      </div>
-      {sub && <p className="hidden max-w-xs text-right text-sm text-ink-mute sm:block">{sub}</p>}
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-page-deep" role="presentation">
+      <div className={`h-full rounded-full ${color} transition-[width] duration-700`} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
   );
 }
