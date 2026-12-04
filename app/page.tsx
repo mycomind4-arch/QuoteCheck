@@ -21,11 +21,22 @@ export default function Home() {
       for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
         const page = await pdf.getPage(pageNo);
         const content = await page.getTextContent();
-        const strings = content.items.map((item: unknown) => {
-          if (typeof item === "object" && item !== null && "str" in item) return String((item as {str: string}).str);
-          return "";
-        });
-        pages.push(strings.join(" "));
+        const rows = new Map<number, { x: number; text: string }[]>();
+        for (const raw of content.items) {
+          if (typeof raw !== "object" || raw === null || !("str" in raw)) continue;
+          const item = raw as { str: string; transform?: number[] };
+          const value = item.str.trim();
+          if (!value) continue;
+          const x = item.transform?.[4] ?? 0;
+          const y = Math.round((item.transform?.[5] ?? 0) / 2) * 2;
+          const row = rows.get(y) ?? [];
+          row.push({ x, text: value });
+          rows.set(y, row);
+        }
+        const pageLines = [...rows.entries()]
+          .sort((a, b) => b[0] - a[0])
+          .map(([, row]) => row.sort((a, b) => a.x - b.x).map(part => part.text).join(" "));
+        pages.push(pageLines.join("\\n"));
       }
       const extracted = pages.map((p, i) => `PAGE ${i + 1}\n${p}`).join("\n\n");
       setManualText(extracted);
