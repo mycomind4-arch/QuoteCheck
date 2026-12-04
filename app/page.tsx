@@ -200,7 +200,7 @@ function AnalyzeLanding({ busy, progress, error, onFiles, onPaste, onSample, tra
             <li><span>✓</span> Find red flags</li>
             <li><span>✓</span> Compare up to 4 bids</li>
           </ul>
-          <div className="qc-trades" aria-label="Supported trades">
+          <div id="supported-trades" className="qc-trades" aria-label="Supported trades">
             <div className="qc-trade-icons" aria-hidden="true"><span>⌂</span><span>❄</span><span>♨</span><span>ϟ</span><span>▰</span><span>▦</span><span>⚒</span><span>▤</span><span>♧</span></div>
             <p>Works for {trades.join(", ").toLowerCase()}.</p>
           </div>
@@ -229,13 +229,13 @@ function AnalyzeLanding({ busy, progress, error, onFiles, onPaste, onSample, tra
           <div className="qc-sticky-note"><b>✓</b> Check the math<br/><b>✓</b> Find exclusions<br/><b>✓</b> Ask questions</div>
         </div>
       </div>
-      <div className="qc-feature-grid">
+      <div id="about" className="qc-feature-grid">
         <article className="qc-feature"><div className="qc-feature-icon">▦</div><div><h2>Double-counting</h2><p>A common error: adding subtotal rows on top of the line items. QuoteCheck classifies every row first, so subtotals are checkpoints, never added.</p></div></article>
         <article className="qc-feature"><div className="qc-feature-icon">♙</div><div><h2>Local first</h2><p>Your PDF is read and analyzed on your device. Only the optional AI review sends text off-device, and only when you choose it.</p></div></article>
         <article className="qc-feature"><div className="qc-feature-icon">⌕</div><div><h2>Verbatim</h2><p>Every text finding includes the exact quote and page number, so you can verify each claim yourself. AI findings that cannot be matched word-for-word are discarded.</p></div></article>
       </div>
       <div className="qc-disclaimer"><span>!</span> QuoteCheck flags items worth asking about. It isn't legal or financial advice, and a flag is not a verdict on any contractor.</div>
-      <div className="qc-how"><div className="qc-kicker">A clearer quote in three steps</div><div className="qc-how-grid"><div><b>01 / READ</b><h3>Bring your quote</h3><p>Upload a PDF or paste the text. Scanned pages can be read with OCR.</p></div><div><b>02 / RECONCILE</b><h3>Check the details</h3><p>Line items, totals, exclusions, and potential red flags are checked.</p></div><div><b>03 / ASK</b><h3>Know what to ask</h3><p>Get specific questions you can take back to the contractor.</p></div></div></div>
+      <div id="how-it-works" className="qc-how"><div className="qc-kicker">A clearer quote in three steps</div><div className="qc-how-grid"><div><b>01 / READ</b><h3>Bring your quote</h3><p>Upload a PDF or paste the text. Scanned pages can be read with OCR.</p></div><div><b>02 / RECONCILE</b><h3>Check the details</h3><p>Line items, totals, exclusions, and potential red flags are checked.</p></div><div><b>03 / ASK</b><h3>Know what to ask</h3><p>Get specific questions you can take back to the contractor.</p></div></div></div>
     </section>
   );
 }
