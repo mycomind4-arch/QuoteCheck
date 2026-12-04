@@ -1,21 +1,40 @@
-name: QuoteCheck financial ledger and BidReader reference tests
+name: QuoteCheck app and financial tests
 
 on:
   push:
     paths:
+      - "app/**"
       - "src/**"
       - "tests/**"
+      - "package.json"
+      - "tsconfig.json"
+      - "next.config.ts"
       - "reference/bidreader/**"
       - ".github/workflows/bidreader-reference-tests.yml"
   pull_request:
     paths:
+      - "app/**"
       - "src/**"
       - "tests/**"
+      - "package.json"
+      - "tsconfig.json"
+      - "next.config.ts"
       - "reference/bidreader/**"
       - ".github/workflows/bidreader-reference-tests.yml"
   workflow_dispatch:
 
 jobs:
+  app-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm install
+      - run: npm run build
+
   quotecheck-ledger:
     runs-on: ubuntu-latest
     steps:
