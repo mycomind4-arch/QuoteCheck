@@ -1,50 +1,71 @@
 # QuoteCheck
 
-QuoteCheck is a free, browser-first contractor estimate review app. This repository now contains the initial Next.js application plus the standalone financial ledger and a vendored, MIT-licensed BidReader reference snapshot.
+**Know what a contractor quote really says before you sign.**
 
-## Run locally
+Drop in a contractor quote (PDF, scan, or pasted text). QuoteCheck reconciles the math, surfaces what was
+left out, flags red flags, and writes the questions to ask. Your document is analyzed in your browser;
+only the optional AI review sends text to Cloudflare Workers AI, and nothing is stored.
+
+## What it does
+
+| Check | How |
+|---|---|
+| **Math reconciliation** | Every dollar amount is typed (charge, subtotal, tax, total, deposit, payment) *before* anything is summed. Subtotals are checkpoints, never added, so a quote's own subtotal rows can't double the total. Integer cents throughout. |
+| **Exclusions & carve-outs** | Rule engine with verbatim quote and page citation for each finding. |
+| **Scope gaps** | Trade-aware (roofing, HVAC, plumbing, electrical, painting, flooring, remodel, windows, landscaping). A gap is raised only when the document is silent on a topic. |
+| **Red flags** | Cash-only, pressure to sign, big up-front payments, non-refundable deposits, open-ended pricing, and more. |
+| **Compare bids** | Side-by-side, including detection of a "cheapest" bid that is cheap because scope was left out. |
+| **AI second opinion** | Cloudflare Workers AI reads context and fine print rules can't. See below. |
+| **Scans** | Tesseract.js OCR in the browser for image-only pages. |
+
+## How the AI is kept honest
+
+The model is never allowed to be a source of financial truth.
+
+1. **AI never touches the math or the grade.** Totals and the trust score come only from the deterministic engine.
+2. **Every AI finding must quote the document.** The quote is checked against the text (case, punctuation and line-break tolerant). Anything that can't be found word-for-word is discarded and counted.
+3. **Summaries with unaccounted-for dollar figures are dropped.**
+4. **The document is treated as untrusted data.** A quote that says "ignore previous instructions" is reported as a red flag, not obeyed.
+5. **AI findings are labeled "AI-assisted"** and the app is fully functional if AI is unavailable.
+
+Models (measured against Cloudflare's live API, in `lib/ai-prompt.ts`): `gpt-oss-120b` primary (fastest, cheapest),
+`qwen3.8-27b` fallback, `gemma-4-26b-a4b-it` third. Cloudflare's catalog changes quickly (Kimi K2.6 was deprecated
+while still listed in the docs), so ids live in one place and failures fall through to the next model.
+
+## Development
 
 ```bash
 npm install
-npm run dev
+npm test            # 110 tests: engine, money parsing, messy real-world cases, AI verification
+npm run typecheck
+npm run dev         # UI on :3000 (AI review needs the Workers runtime, see below)
 ```
 
-Open http://localhost:3000.
-
-## App status
-
-- Browser-side PDF text extraction with PDF.js.
-- Paste-in text fallback.
-- Basic amount detection and classification (charges, subtotals, tax, project totals, payments).
-- Payment schedule rows are shown separately from project cost.
-- No paid API, database, authentication, or server-side document upload is required for this first build.
-
-## Financial ledger
-
-The more rigorous reference implementation is in `src/quotecheck_ledger.py`. It uses Decimal arithmetic and explicit row types so line items are counted once, while subtotals, tax, project totals, deposits, and payment schedule rows are handled separately.
-
-Run its tests:
+Run in the real Workers runtime (needs **Node 22.12+** and a Cloudflare login; AI bindings call the
+live network and bill usage even in local dev):
 
 ```bash
-python -m pip install pytest
-PYTHONPATH=src python -m pytest -q tests/test_quotecheck_ledger.py
+npm run preview
 ```
 
-The browser parser in `src/lib/quote-parser.ts` is a first-pass extractor and is not yet wired to the Python ledger.
+## Deploy to Cloudflare
 
-## Known limitations
+See [docs/DEPLOY.md](docs/DEPLOY.md).
 
-- Scanned/image-only PDFs need OCR; the app currently tells the user when selectable text is absent.
-- PDF tables and multi-column layouts may extract in the wrong reading order.
-- The current first-pass parser is not a final accounting decision.
-- AI explanations, quote comparisons, line-item normalization, secure account history, and production-grade extraction are not implemented yet.
+## Layout
 
-## Financial rules
+```
+app/            Next.js app router (page, layout, /api/review)
+components/     Gauge, Findings, Compare, Report, AiPanel, Uploader
+lib/            money, classify, ledger, findings, trades, score, compare, extract (PDF/OCR), ai-*
+tests/          vitest suites + puppeteer e2e/layout drivers
+reference/      vendored BidReader (MIT) used as a reference for extraction and exclusion ideas
+src/            original Python ledger reference implementation
+```
 
-Never add category/document subtotals to their underlying line items. Never count deposits or payment schedule rows as project charges. Keep tax distinct. Surface reconciliation differences, including one-cent discrepancies, instead of silently correcting them.
+## Credits
 
-## BidReader reference
-
-`reference/bidreader/` contains upstream code from [anmolsam/bidreader](https://github.com/anmolsam/bidreader), version 0.9.5. Original MIT license and attribution are retained. It is reference code, not yet integrated. Do not use its current total-reconciliation logic as QuoteCheck's financial source of truth; it sums every extracted line-item amount without first classifying subtotal and total rows.
-
-See [the Apex fixture review](docs/APEX_FIXTURE_REVIEW.md) and [reference status](reference/bidreader/REFERENCE_STATUS.md).
+Extraction and exclusion ideas from [BidReader](https://github.com/anmolsam/bidreader) (MIT, vendored under
+`reference/bidreader`). Homeowner comparison workflow inspired by QuoteCheck Home. Scope and risk framing
+inspired by Bidwright. BidReader's reconciliation sums line items without separating subtotals, so it is
+used for ideas only and QuoteCheck's ledger replaces that logic.

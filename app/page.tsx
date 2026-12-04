@@ -1,114 +1,158 @@
 "use client";
-
-import { ChangeEvent, useMemo, useState } from "react";
-import { analyzeQuoteText, dollars, QuoteReview } from "@/lib/quote-parser";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { analyzePages } from "@/lib/analyze";
+import { compareQuotes } from "@/lib/compare";
+import { extractPdf, textToPages, type Progress } from "@/lib/extract";
+import { SAMPLES } from "@/lib/samples";
+import type { Analysis } from "@/lib/types";
+import { CompareSection } from "@/components/Compare";
+import { QuestionsSection, ReportHeader, SingleReport } from "@/components/Report";
+import { FindingsSection } from "@/components/Findings";
+import { LedgerSection } from "@/components/Ledger";
+import { Uploader } from "@/components/Uploader";
+import { AiPanel } from "@/components/AiPanel";
+import { mergeAi, requestAiReview } from "@/lib/use-ai-review";
+import { Logo } from "@/components/ui";
 
 export default function Home() {
-  const [review, setReview] = useState<QuoteReview | null>(null);
+  const [analyses, setAnalyses] = useState<Analysis[]>([]);
+  const [active, setActive] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [fileName, setFileName] = useState("");
-  const [manualText, setManualText] = useState("");
+  const [progress, setProgress] = useState<{ stage: string; pct: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const top = useRef<HTMLDivElement>(null);
 
-  async function extractPdf(file: File) {
-    setBusy(true); setError(""); setFileName(file.name);
+  const runAi = useCallback(async (index: number, base: Analysis) => {
+    setAnalyses((prev) => prev.map((x, i) => (i === index ? { ...x, ai: { status: "loading" } } : x)));
+    const { state, payload } = await requestAiReview(base);
+    // Merge into the analysis as it was BEFORE AI, so retries never double-add findings.
+    setAnalyses((prev) => prev.map((x, i) => (i === index && x.fileName === base.fileName ? mergeAi({ ...base }, state, payload) : x)));
+  }, []);
+
+  const run = useCallback(async (jobs: { name: string; get: (p: Progress) => Promise<ReturnType<typeof textToPages>> }[], append = false, skipAi = false) => {
+    setBusy(true); setError(null);
     try {
-      const pdfjs = await import("pdfjs-dist");
-      pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.mjs`;
-      const data = new Uint8Array(await file.arrayBuffer());
-      const pdf = await pdfjs.getDocument({ data }).promise;
-      const pages: string[] = [];
-      for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
-        const page = await pdf.getPage(pageNo);
-        const content = await page.getTextContent();
-        const rows = new Map<number, { x: number; text: string }[]>();
-        for (const raw of content.items) {
-          if (typeof raw !== "object" || raw === null || !("str" in raw)) continue;
-          const item = raw as { str: string; transform?: number[] };
-          const value = item.str.trim();
-          if (!value) continue;
-          const x = item.transform?.[4] ?? 0;
-          const y = Math.round((item.transform?.[5] ?? 0) / 2) * 2;
-          const row = rows.get(y) ?? [];
-          row.push({ x, text: value });
-          rows.set(y, row);
-        }
-        const pageLines = [...rows.entries()]
-          .sort((a, b) => b[0] - a[0])
-          .map(([, row]) => row.sort((a, b) => a.x - b.x).map(part => part.text).join(" "));
-        pages.push(pageLines.join("\n"));
+      const out: Analysis[] = [];
+      for (let i = 0; i < jobs.length; i++) {
+        const pages = await jobs[i].get((p) => setProgress({ stage: jobs.length > 1 ? `Quote ${i + 1}/${jobs.length}: ${p.stage}` : p.stage, pct: (i + p.pct) / jobs.length }));
+        out.push(analyzePages(jobs[i].name, pages));
       }
-      const extracted = pages.map((p, i) => `PAGE ${i + 1}\n${p}`).join("\n\n");
-      setManualText(extracted);
-      setReview(analyzeQuoteText(extracted));
-      if (!extracted.trim()) setError("This PDF appears to contain scanned images rather than selectable text. OCR support is the next extraction step; you can paste the quote text below for now.");
+      setAnalyses((prev) => (append ? [...prev, ...out].slice(0, 4) : out));
+      setActive(0);
+      if (!skipAi) out.forEach((a, i) => { void runAi(i, a); });
+      setTimeout(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not read this PDF.");
-    } finally { setBusy(false); }
-  }
+      console.error(e);
+      setError("We could not read that file. It may be password-protected or damaged. Try pasting the text instead.");
+    } finally { setBusy(false); setProgress(null); }
+  }, [runAi]);
 
-  function onFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    if (file) {
-      if (file.type !== "application/pdf") { setError("Please choose a PDF file."); return; }
-      void extractPdf(file);
-    }
-  }
+  const onFiles = useCallback((files: File[]) => run(files.map((f) => ({ name: f.name, get: (p) => extractPdf(f, p) }))), [run]);
+  const onPaste = useCallback((t: string) => run([{ name: "Pasted quote", get: async () => textToPages(t) }]), [run]);
+  const onSample = useCallback((ids: string[]) => run(ids.map((id) => { const s = SAMPLES.find((x) => x.id === id)!; return { name: s.name, get: async () => s.pages }; }), false, true), [run]);
+  const reset = () => { setAnalyses([]); setError(null); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
-  const totals = useMemo(() => {
-    if (!review) return null;
-    const charges = review.findings.filter(x => x.kind === "charge").reduce((sum, x) => sum + x.amount, 0);
-    const subtotals = review.findings.filter(x => x.kind === "subtotal");
-    const taxes = review.findings.filter(x => x.kind === "tax");
-    const payment = review.findings.filter(x => x.kind === "payment").reduce((sum, x) => sum + x.amount, 0);
-    return { charges, subtotalRows: subtotals, taxes, payment };
-  }, [review]);
+  const comparison = useMemo(() => (analyses.length > 1 ? compareQuotes(analyses) : null), [analyses]);
+  const cur = analyses[active];
+  const retryAi = useCallback(() => { const a = analyses[active]; if (a) void runAi(active, { ...a, ai: undefined, findings: a.findings.filter((f) => !f.ai) }); }, [analyses, active, runAi]);
 
-  function runReview() { const next = analyzeQuoteText(manualText); setReview(next); setError(""); }
-  const fmtDiff = review?.printedTotal !== null && review?.printedTotal !== undefined && totals
-    ? Math.round((review.printedTotal - (totals.charges + totals.taxes.reduce((s, x) => s + x.amount, 0))) * 100) / 100
-    : null;
+  useEffect(() => { document.title = cur ? `${cur.meta.vendor ?? cur.fileName} — QuoteCheck` : "QuoteCheck — know what a contractor quote really says"; }, [cur]);
 
-  return <main className="shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-mark">Q</span> quotecheck</a><span className="top-note">Independent quote review</span></header>
-    <section className="hero">
-      <div className="eyebrow"><span className="dot"/> KNOW WHAT YOU’RE SIGNING</div>
-      <h1>A second set of eyes<br/><em>on every estimate.</em></h1>
-      <p className="hero-copy">Upload a contractor quote. QuoteCheck organizes the numbers, highlights inconsistencies, and helps you understand what deserves a closer look.</p>
-    </section>
-    <section className="workspace">
-      <div className="upload-card">
-        <div className="section-kicker">01 / ADD YOUR ESTIMATE</div>
-        <label className="dropzone">
-          <input type="file" accept="application/pdf,.pdf" onChange={onFile} />
-          <span className="upload-icon">↑</span>
-          <strong>{busy ? "Reading your PDF…" : fileName || "Drop your PDF here"}</strong>
-          <span className="muted">{busy ? "Extracting selectable text" : "or click to browse · PDF files"}</span>
-        </label>
-        <div className="or-line"><span>OR PASTE QUOTE TEXT</span></div>
-        <textarea value={manualText} onChange={e => setManualText(e.target.value)} placeholder={"Paste estimate text here…\n\nExample:\nMaterials subtotal $7,975.45\nLabor subtotal $6,875.20\nProject total $17,550.19"} />
-        <button className="primary" onClick={runReview} disabled={!manualText.trim() || busy}>{busy ? "Working…" : "Review this estimate"} <span>→</span></button>
-        {error && <p className="error">{error}</p>}
-        <p className="privacy">Your review runs in this browser. This starter version does not upload documents to a server.</p>
-      </div>
-      <div className="results">
-        <div className="section-kicker">02 / REVIEW SUMMARY</div>
-        {!review ? <div className="empty-state"><div className="document-icon">▤</div><h2>Your review will appear here.</h2><p>Start with a PDF or paste the estimate text. We’ll pull out the visible amounts and flag possible reconciliation issues.</p><div className="empty-rule"/></div> :
-        <div className="review-content">
-          <div className="result-heading"><div><span className="status-label">DOCUMENT READ</span><h2>Numbers at a glance</h2></div><span className="count">{review.findings.length} amounts found</span></div>
-          <div className="metrics">
-            <div className="metric"><span>Printed project total</span><strong>{dollars(review.printedTotal)}</strong></div>
-            <div className="metric"><span>Last detected subtotal</span><strong>{dollars(review.subtotal)}</strong></div>
-            <div className="metric"><span>Detected tax</span><strong>{dollars(review.tax)}</strong></div>
+  return (
+    <div className="min-h-screen">
+      <nav className="no-print sticky top-0 z-30 border-b border-paper-line/80 bg-paper/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
+          <button onClick={reset} className="focus-ring" aria-label="QuoteCheck home"><Logo /></button>
+          <div className="flex items-center gap-5 text-sm">
+            <span className="hidden items-center gap-1.5 text-ink-mute sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-moss" />Runs in your browser</span>
+            {analyses.length > 0 && <button onClick={reset} className="focus-ring rounded-sm border border-ink px-4 py-1.5 font-medium transition hover:bg-ink hover:text-paper">New check</button>}
           </div>
-          {fmtDiff !== null && <div className={Math.abs(fmtDiff) <= 0.01 ? "notice good" : "notice warning"}><strong>{Math.abs(fmtDiff) <= 0.01 ? "Initial arithmetic check" : "Needs reconciliation"}</strong><span>{Math.abs(fmtDiff) <= 0.01 ? "The detected charge lines plus tax match the printed total within one cent." : `Detected charge lines plus tax differ from the printed total by ${dollars(fmtDiff)}. This is a screening result, not a final verdict.`}</span></div>}
-          <h3>Extracted amounts</h3>
-          <div className="amount-list">{review.findings.map((item, i) => <div className="amount-row" key={i}><span><b>{item.label}</b><small>{item.kind.replace("-", " ")} · {item.line.slice(0, 100)}</small></span><strong>{dollars(item.amount)}</strong></div>)}</div>
-          {totals && totals.payment > 0 && <div className="notice info"><strong>Payment schedule detected</strong><span>{dollars(totals.payment)} in payment/deposit rows are shown separately and are not added to project cost.</span></div>}
-          <p className="disclaimer">Automated extraction can misread tables, columns, and scanned documents. Verify every amount against the original quote. This first build does not yet provide OCR or AI-generated contract interpretation.</p>
-        </div>}
-      </div>
-    </section>
-    <footer><span>QUOTEcheck</span><span>Clear numbers. Better decisions.</span><span>Early build · Free to use</span></footer>
-  </main>;
+        </div>
+      </nav>
+
+      {analyses.length === 0 ? (
+        <Landing busy={busy} progress={progress} error={error} onFiles={onFiles} onPaste={onPaste} onSample={onSample} />
+      ) : (
+        <main ref={top} className="mx-auto w-full min-w-0 max-w-6xl px-5 py-10 sm:py-14">
+          {analyses.length > 1 && (
+            <div className="no-print mb-10 flex flex-wrap gap-2 border-b border-paper-line pb-4" role="tablist" aria-label="Quotes">
+              <span className="eyebrow mr-2 self-center">Detail for</span>
+              {analyses.map((a, i) => (
+                <button key={i} role="tab" aria-selected={active === i} onClick={() => setActive(i)} className={`focus-ring rounded-full border px-4 py-1.5 text-sm transition ${active === i ? "border-ink bg-ink text-paper" : "border-paper-line bg-paper-card hover:border-ink"}`}>{a.meta.vendor ?? a.fileName}</button>
+              ))}
+            </div>
+          )}
+          {comparison && <div className="mb-20 min-w-0"><CompareSection c={comparison} /></div>}
+          {cur && (comparison
+            ? <div className="space-y-16"><ReportHeader a={cur} /><AiPanel a={cur} onRetry={retryAi} /><LedgerSection a={cur} /><FindingsSection a={cur} /><QuestionsSection a={cur} /></div>
+            : <SingleReport a={cur} onRetryAi={retryAi} />)}
+          <div className="no-print mt-20 border-t border-ink pt-6 text-sm text-ink-mute">
+            <p className="max-w-2xl">QuoteCheck is an analysis aid, not legal or financial advice. Findings are generated by rules applied to the text of your document. Always read the final contract and verify licensing with your state board.</p>
+          </div>
+        </main>
+      )}
+    </div>
+  );
+}
+
+function Landing({ busy, progress, error, onFiles, onPaste, onSample }: {
+  busy: boolean; progress: { stage: string; pct: number } | null; error: string | null;
+  onFiles: (f: File[]) => void; onPaste: (t: string) => void; onSample: (ids: string[]) => void;
+}) {
+  return (
+    <main>
+      <section className="mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-14 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:items-center">
+        <div className="animate-rise">
+          <p className="eyebrow mb-5 flex items-center gap-2"><span className="h-px w-8 bg-pencil" />The second opinion on every contractor quote</p>
+          <h1 className="font-display text-[44px] font-semibold leading-[1.02] tracking-tight sm:text-6xl lg:text-[72px]">
+            The number on the quote is <span className="mark italic">never the whole story.</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
+            Drop in a contractor estimate. QuoteCheck re-adds every line, catches what was quietly left out, flags the pressure tactics, and writes the questions to ask before you sign.
+          </p>
+          <ul className="mt-7 grid max-w-xl gap-2.5 text-[15px]">
+            {["Re-checks the arithmetic, so subtotals are never counted twice", "Quotes the exact fine print that carves scope out of your price", "Compares bids and exposes the cheap one that cut corners"].map((t) => (
+              <li key={t} className="flex gap-3"><svg className="mt-1 h-4 w-4 shrink-0 text-pencil" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M4 10.5l4 4 8-9" /></svg>{t}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="animate-rise [animation-delay:150ms]">
+          <Uploader onFiles={onFiles} onPaste={onPaste} busy={busy} progress={progress} />
+          {error && <p role="alert" className="mt-3 border border-pencil/50 bg-pencil-soft px-4 py-3 text-sm text-pencil-deep">{error}</p>}
+          <div className="mt-5 text-sm">
+            <span className="eyebrow">No quote handy? Try a sample</span>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {SAMPLES.map((s) => (<button key={s.id} onClick={() => onSample([s.id])} disabled={busy} className="focus-ring rounded-full border border-paper-line bg-paper-card px-3.5 py-1.5 transition hover:border-ink disabled:opacity-50" title={s.blurb}>{s.name}</button>))}
+              <button onClick={() => onSample(SAMPLES.map((s) => s.id))} disabled={busy} className="focus-ring rounded-full border border-pencil bg-pencil px-3.5 py-1.5 font-medium text-paper-card transition hover:bg-pencil-deep disabled:opacity-50">Compare all three →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-ink bg-ink text-paper">
+        <div className="mx-auto grid max-w-6xl gap-px px-5 py-12 sm:grid-cols-3">
+          {[["2×", "How a naive tool can inflate a quote by adding subtotals on top of the line items. QuoteCheck classifies every row first."], ["0 bytes", "Uploaded. Your PDF is read and analyzed locally. Quotes are confidential, so they stay on your device."], ["100%", "Of text findings carry the verbatim quote and page number, so you can verify every claim yourself."]].map(([big, t]) => (
+            <div key={big} className="px-2 py-4 sm:px-8 sm:first:pl-0"><div className="num font-display text-5xl font-semibold text-pencil">{big}</div><p className="mt-3 max-w-xs text-[15px] leading-relaxed text-paper/75">{t}</p></div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 py-20">
+        <p className="eyebrow mb-3">How it works</p>
+        <h2 className="max-w-2xl font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Four checks a careful accountant would run.</h2>
+        <div className="mt-12 grid gap-px border border-ink bg-ink sm:grid-cols-2 lg:grid-cols-4">
+          {[["01", "Read", "Extracts text page by page, with OCR for scanned paper quotes."], ["02", "Reconcile", "Classifies every amount as charge, subtotal, tax, total or payment, then proves each total."], ["03", "Probe", "Finds exclusions, allowances, red flags, and the topics your trade says a quote must cover."], ["04", "Ask", "Turns every finding into a specific question you can send to the contractor."]].map(([n, t, d]) => (
+            <div key={n} className="bg-paper-card p-7"><div className="num text-sm text-pencil">{n}</div><h3 className="mt-6 font-display text-2xl font-semibold">{t}</h3><p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{d}</p></div>
+          ))}
+        </div>
+      </section>
+
+      <footer className="border-t border-paper-line">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-ink-mute">
+          <Logo className="scale-90 opacity-80" />
+          <p className="max-w-lg">Extraction and exclusion-detection ideas adapted from the MIT-licensed BidReader project. Not legal or financial advice.</p>
+        </div>
+      </footer>
+    </main>
+  );
 }
