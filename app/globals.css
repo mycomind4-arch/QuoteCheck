@@ -64,7 +64,7 @@ body { @apply bg-page text-ink font-sans antialiased; }
 .qc-upload-wrap { max-width:720px; margin-top:16px; }
 .qc-upload-wrap > div { border:1px dashed #9aacc4; border-radius:17px; box-shadow:none; }
 .qc-upload-wrap > div > div:first-child { background:#fff; }
-.qc-upload-wrap [role="tablist"] { display:none; }
+.qc-upload-wrap [role="tablist"] { display:flex; gap:6px; padding:8px 10px 0; border:0; background:#fff; }\n.qc-upload-wrap [role="tablist"] button { border:1px solid #d9e0e9; border-radius:99px; background:#f7f8fa; color:#23364f; }\n.qc-upload-wrap [role="tablist"] button[aria-selected="true"] { border-color:#c9232c; background:#c9232c; color:#fff; }
 .qc-upload-wrap > div > div:nth-child(2) { margin:8px; min-height:112px; border:0; background:transparent; padding:12px 18px; }
 .qc-upload-wrap > div > div:nth-child(2) > div:first-child { display:none; }
 .qc-upload-wrap > div > div:nth-child(2) p:first-child { font-size:16px; }
