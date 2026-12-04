@@ -84,8 +84,8 @@ const NON_AMOUNT_HINT =
   /\b(license|lic\.?|phone|tel|fax|zip|invoice\s*#|quote\s*#|estimate\s*#|ref|account|policy|claim|permit\s*#|po\s*#|page\s+\d+\s+of|year|warranty|yr|years|sq\.?\s*ft|square\s+feet)\b/i;
 
 const PAYMENT_MILESTONE =
-  /\\b(?:materials?|equipment)\\s+delivery\\b|\\bjob\\s+start\\b|\\btear[-\\s]?off\\s+completion\\b|\\b(?:at|upon|on)\\s+(?:delivery|job\\s+start|completion|signing|acceptance|tear[-\\s]?off)\\b/i;
-const PERCENTAGE = /\\b\\d{1,3}(?:\\.\\d+)?\\s*%/;
+  /\b(?:materials?|equipment)\s+delivery\b|\bjob\s+start\b|\btear[-\s]?off\s+completion\b|\b(?:at|upon|on)\s+(?:delivery|job\s+start|completion|signing|acceptance|tear[-\s]?off)\b/i;
+const PERCENTAGE = /\b\d{1,3}(?:\.\d+)?\s*%/;
 
 export function classifyLine(
   text: string,
