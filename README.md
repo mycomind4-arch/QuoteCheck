@@ -1,22 +1,22 @@
 # QuoteCheck
 
-QuoteCheck analyzes contractor estimates and quotes. This repository currently contains a vendored, MIT-licensed BidReader reference snapshot under `reference/bidreader/` for document extraction, page-level evidence, exclusions, OCR, and multi-bid leveling research.
+QuoteCheck analyzes contractor estimates and quotes. This repository currently contains a standalone typed financial ledger and a vendored, MIT-licensed BidReader reference snapshot under `reference/bidreader/`.
 
-## Important separation
+## Financial ledger
 
-- `reference/bidreader/` is upstream reference code from [anmolsam/bidreader](https://github.com/anmolsam/bidreader), version 0.9.5.
-- Its original MIT license and attribution are preserved in that directory.
-- It is not yet integrated into a QuoteCheck application or production pipeline.
-- Do **not** use BidReader's current total-reconciliation logic as QuoteCheck's financial source of truth. See [the Apex fixture review](docs/APEX_FIXTURE_REVIEW.md).
+The first implementation is in `src/quotecheck_ledger.py`. It uses Decimal arithmetic and explicit row types so line items are counted once, while subtotals, tax, project totals, deposits, and payment schedule rows are handled separately.
 
-## Reference tests
-
-The vendored upstream offline tests are in `reference/bidreader/tests/`. Run them from that directory after installing the reference package's optional development dependencies:
+Run its tests:
 
 ```bash
-cd reference/bidreader
-python -m pip install -e ".[dev,ocr]"
-python -m pytest -q
+python -m pip install pytest
+PYTHONPATH=src python -m pytest -q tests/test_quotecheck_ledger.py
 ```
 
-The tests validate selected extraction helpers and arithmetic checks. They do not prove reliable extraction on every contractor PDF, and they do not test QuoteCheck's financial ledger.
+This is a standalone core module, not yet wired into the hosted QuoteCheck website or a pre-existing application backend. Integration requires the actual app source and its current extraction/API structure.
+
+## BidReader reference
+
+`reference/bidreader/` contains upstream code from [anmolsam/bidreader](https://github.com/anmolsam/bidreader), version 0.9.5. Original MIT license and attribution are retained. It is reference code, not yet integrated. Do not use its current total-reconciliation logic as QuoteCheck's financial source of truth; it sums every extracted line-item amount without first classifying subtotal and total rows.
+
+See [the Apex fixture review](docs/APEX_FIXTURE_REVIEW.md) and [reference status](reference/bidreader/REFERENCE_STATUS.md).
