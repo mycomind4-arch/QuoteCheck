@@ -2,7 +2,7 @@
   "name": "quotecheck",
   "version": "1.0.0",
   "private": true,
-  "description": "Private, browser-only contractor quote analysis. Reads the PDF, reconciles the math, and surfaces what the contractor left out.",
+  "description": "Local-first contractor quote analysis with optional, opt-in cloud AI review.",
   "scripts": {
     "dev": "next dev",
     "build": "opennextjs-cloudflare build",
