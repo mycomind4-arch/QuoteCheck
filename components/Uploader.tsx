@@ -40,7 +40,7 @@ export function Uploader({ onFiles, onPaste, busy, progress }: {
             <div><p className="font-display text-2xl">Drop your quote here</p><p className="mt-1 text-sm text-ink-mute">or add up to four quotes to compare them side by side</p></div>
             <button onClick={() => input.current?.click()} className="focus-ring rounded-sm bg-pencil px-6 py-3 font-medium text-paper-card shadow-lift transition hover:bg-pencil-deep">Choose PDF files</button>
             <input ref={input} type="file" accept="application/pdf,.pdf" multiple className="sr-only" onChange={(e) => take(e.target.files)} aria-label="Choose PDF files" />
-            <p className="flex items-center gap-2 text-xs text-ink-mute"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#2F5D3A" strokeWidth="1.6"><rect x="3" y="7" width="10" height="7" rx="1" /><path d="M5 7V5a3 3 0 016 0v2" /></svg>PDF processing stays in your browser. Optional AI review sends extracted text only if you choose it.</p>
+            <p className="flex items-center gap-2 text-xs text-ink-mute"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#2F5D3A" strokeWidth="1.6"><rect x="3" y="7" width="10" height="7" rx="1" /><path d="M5 7V5a3 3 0 016 0v2" /></svg>Analyzed in your browser. Nothing is uploaded unless you turn on the optional AI review, which sends the quote text to Cloudflare Workers AI. Nothing is stored.</p>
           </>)}
         </div>
       ) : (

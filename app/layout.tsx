@@ -9,11 +9,11 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", displ
 export const metadata: Metadata = {
   title: "QuoteCheck — know what a contractor quote really says",
   description:
-    "Drop in a contractor quote. QuoteCheck reconciles the math, finds what was left out, flags red flags, and writes the questions to ask. Your quote is analyzed locally. Optional AI review sends extracted text to Cloudflare only with your permission.",
+    "Drop in a contractor quote. QuoteCheck reconciles the math, finds what was left out, flags red flags, and writes the questions to ask. Analyzed in your browser. Optional AI review sends text to Cloudflare Workers AI. Nothing is stored.",
   icons: { icon: "/brand/quotecheck-mark.png" },
   openGraph: {
     title: "QuoteCheck — The number on the quote is never the whole story",
-    description: "A second opinion on contractor quotes. Check the math, find missing scope, and know what to ask before you sign.",
+    description: "Drop in a contractor quote. QuoteCheck reconciles the math, finds what was left out, flags red flags, and writes the questions to ask.",
     images: [{ url: "/social-share-card.webp", width: 768, height: 432, alt: "QuoteCheck contractor estimate review" }],
     type: "website",
   },

@@ -14,8 +14,8 @@ export function AiPanel({ a, onRun, onRetry }: { a: Analysis; onRun?: () => void
         <div className="min-w-0 flex-1">
           <p id="ai-review-title" className="eyebrow mb-1">Optional AI second opinion</p>
           <p className="font-display text-xl italic text-ink">Want another set of eyes?</p>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">Your quote was analyzed locally. If you choose AI review, the extracted text from this quote (not the original PDF) will be sent to Cloudflare Workers AI for additional observations. Do not continue if you do not want quote text sent to that service. AI never changes the arithmetic or score.</p>
-          <button onClick={onRun} className="focus-ring mt-4 rounded-sm border border-ink bg-ink px-4 py-2 text-sm font-medium text-paper transition hover:bg-ink-soft">Run optional AI review</button>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">Get an AI second opinion. This sends the quote text to Cloudflare Workers AI. It is not stored. Totals and the trust score never come from the AI.</p>
+          <button onClick={onRun} className="focus-ring mt-4 rounded-sm border border-ink bg-ink px-4 py-2 text-sm font-medium text-paper transition hover:bg-ink-soft">Continue to AI review</button>
         </div>
       </div>
     </aside>
