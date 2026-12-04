@@ -16,10 +16,22 @@ npm run deploy                # builds with OpenNext, then wrangler deploy
 
 The `AI` binding is declared in `wrangler.jsonc`; no API key is needed in code.
 
-## Protect the AI endpoint (do this before sharing the URL)
-`/api/review` spends money. The in-app limiter is only a speed bump (Workers isolates don't share state).
-Add a real limit in the dashboard: **Security > WAF > Rate limiting rules**, matching
-`URI Path equals /api/review`, e.g. 10 requests per minute per IP, action Block.
+## Protect the AI endpoint (required before public launch)
+`/api/review` invokes Workers AI. The in-app limiter is only a best-effort speed bump: Workers
+isolates do not share memory. The endpoint now also enforces a 400 KB streaming request-body cap,
+validates JSON/content type, and rejects cross-origin browser requests.
+
+In the Cloudflare dashboard, create a WAF rate-limiting rule for `URI Path equals /api/review`.
+Start conservatively (for example, 5 requests per minute per IP, action Block) and tune after
+observing legitimate usage. Also configure an account-level AI usage alert / budget control if
+available for your account. The repository does not implement a global daily spend ceiling; a
+per-isolate counter cannot provide one. For a hard global quota, add a shared Durable Object or
+centralized storage counter before promoting AI review broadly.
+
+## OCR assets
+Tesseract worker, all four core variants, WASM files, and English trained data are self-hosted
+under `public/tesseract` and `public/tessdata`. Keep these assets together when deploying; the
+browser should not need a third-party OCR CDN.
 
 ## Notes
 - Quotes are not stored or logged. Errors log only model ids and messages, never document text.

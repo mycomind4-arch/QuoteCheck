@@ -9,7 +9,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", displ
 export const metadata: Metadata = {
   title: "QuoteCheck — know what a contractor quote really says",
   description:
-    "Drop in a contractor quote. QuoteCheck reconciles the math, finds what was left out, flags red flags, and writes the questions to ask. Private: your document never leaves your browser.",
+    "Drop in a contractor quote. QuoteCheck reconciles the math, finds what was left out, flags red flags, and writes the questions to ask. Your quote is analyzed locally. Optional AI review sends extracted text to Cloudflare only with your permission.",
   icons: { icon: "/brand/quotecheck-mark.png" },
   openGraph: {
     title: "QuoteCheck — The number on the quote is never the whole story",

@@ -1,7 +1,6 @@
 "use client";
 /**
- * Browser-only PDF text extraction. Nothing is uploaded: PDF.js and Tesseract run
- * entirely in the visitor's browser.
+ * Browser-only PDF text extraction. The PDF and OCR run in the visitor's browser. Optional AI review is a separate, explicit action.
  *
  * Key problem: PDF.js returns positioned text fragments, not lines. A table row like
  *   "Dumpster ........ $875.00"
@@ -76,6 +75,9 @@ export async function extractPdf(file: File, onProgress?: Progress): Promise<Pag
   if (scannedPages.length) {
     const { createWorker } = await import("tesseract.js");
     const worker = await createWorker("eng", 1, {
+      workerPath: "/tesseract/worker.min.js",
+      corePath: "/tesseract",
+      langPath: "/tessdata",
       logger: (m: { status: string; progress: number }) => {
         if (m.status === "recognizing text") {
           onProgress?.({ stage: "Running OCR on scanned page", pct: m.progress });
