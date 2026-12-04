@@ -23,7 +23,8 @@ export function AppShell({ view, onView, onIndustry, tradeFocus, counts, childre
   counts: { analyses: number; review: number }; children: React.ReactNode;
 }) {
   const [menu, setMenu] = useState(false);
-  const [industries, setIndustries] = useState(false);\n  const landing = view === "analyze" && counts.analyses === 0;
+  const [industries, setIndustries] = useState(false);
+  const landing = view === "analyze" && counts.analyses === 0;
 
   const go = (v: View) => { onView(v); setMenu(false); };
 
