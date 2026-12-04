@@ -187,62 +187,55 @@ function AnalyzeLanding({ busy, progress, error, onFiles, onPaste, onSample, tra
   busy: boolean; progress: { stage: string; pct: number } | null; error: string | null;
   onFiles: (f: File[]) => void; onPaste: (t: string) => void; onSample: (ids: string[]) => void; tradeFocus: string | null;
 }) {
+  const trades = ["Roofing", "HVAC", "Plumbing", "Electrical", "Painting", "Flooring", "Remodels", "Windows", "Landscaping"];
   return (
-    <section className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start">
-      <div className="animate-rise">
-        <p className="label mb-2">Contractor quote &amp; estimate investigator</p>
-        <h1 className="max-w-xl text-[30px] font-semibold leading-[1.08] tracking-tight text-ink sm:text-[38px]">
-          The number on the quote is <span className="text-brand">never the whole story.</span>
-        </h1>
-        <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-ink-soft">
-          Drop in a contractor estimate. QuoteCheck re-adds every line, catches what was quietly left out, flags the pressure tactics, and writes the questions to ask before you sign.
-        </p>
-        {tradeFocus && (
-          <p className="mt-3 inline-flex items-center gap-2 rounded-lg border border-brand-line bg-brand-soft px-3 py-2 text-[12px] text-brand-deep">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-            Trade checks for {tradeFocus} are applied automatically when you add a quote. Nothing to configure.
-          </p>
-        )}
-        <ul className="mt-4 grid max-w-xl gap-2 text-[13px] text-ink-soft">
-          {["Re-checks the arithmetic, so subtotals are never counted twice", "Quotes the exact fine print that carves scope out of your price", "Compares bids and exposes the cheap one that cut corners"].map((t) => (
-            <li key={t} className="flex gap-2.5">
-              <svg className="mt-0.5 h-4 w-4 shrink-0 text-ok" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><path d="M4 10.5l4 4 8-9" /></svg>{t}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-5">
-          <span className="label">No quote handy? Try a sample</span>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {SAMPLES.map((s) => (
-              <button key={s.id} onClick={() => onSample([s.id])} disabled={busy} className="focus-ring rounded-full border border-line bg-card px-3 py-1.5 text-[12px] text-ink-soft transition hover:border-line-strong disabled:opacity-50" title={s.blurb}>{s.name}</button>
-            ))}
-            <button onClick={() => onSample(SAMPLES.map((s) => s.id))} disabled={busy} className="focus-ring rounded-full bg-brand px-3 py-1.5 text-[12px] font-medium text-white transition hover:bg-brand-deep disabled:opacity-50">Compare all three →</button>
+    <section className="qc-landing">
+      <div className="qc-hero">
+        <div className="qc-hero-copy">
+          <div className="qc-kicker">Contractor quote &amp; estimate investigator</div>
+          <h1>The number on the quote<br className="hidden xl:block" /> is <em>never</em> the whole story.</h1>
+          <p className="qc-intro">Drop in a contractor quote. QuoteCheck reconciles the math, finds what was left out, flags red flags, and writes the questions to ask. Analyzed in your browser.</p>
+          <ul className="qc-proof-list">
+            <li><span>✓</span> Check for exclusions</li>
+            <li><span>✓</span> Find red flags</li>
+            <li><span>✓</span> Compare up to 4 bids</li>
+          </ul>
+          <div className="qc-trades" aria-label="Supported trades">
+            <div className="qc-trade-icons" aria-hidden="true"><span>⌂</span><span>❄</span><span>♨</span><span>ϟ</span><span>▰</span><span>▦</span><span>⚒</span><span>▤</span><span>♧</span></div>
+            <p>Works for {trades.join(", ").toLowerCase()}.</p>
+          </div>
+          {tradeFocus && <p className="qc-trade-focus">Trade checks for {tradeFocus} are applied automatically when you add a quote.</p>}
+          <div className="qc-upload-wrap">
+            <Uploader onFiles={onFiles} onPaste={onPaste} busy={busy} progress={progress} />
+            {error && <p role="alert" className="mt-3 rounded-lg border border-risk-line bg-risk-soft px-3.5 py-2.5 text-[12px] text-risk">{error}</p>}
+          </div>
+          <p className="qc-privacy-note">Analyzed in your browser. Nothing is uploaded unless you turn on the optional AI review, which sends quote text to Cloudflare Workers AI. Nothing is stored.</p>
+          <div className="qc-sample-row">
+            <span>No quote handy?</span>
+            {SAMPLES.map((s) => <button key={s.id} onClick={() => onSample([s.id])} disabled={busy} title={s.blurb}>{s.name}</button>)}
+            <button className="qc-sample-all" onClick={() => onSample(SAMPLES.map((s) => s.id))} disabled={busy}>Compare all three →</button>
           </div>
         </div>
-
-        <div className="mt-6 grid gap-3 sm:grid-cols-3">
-          {[["01", "Read", "Text is extracted page by page, with OCR for scanned paper quotes."], ["02", "Reconcile", "Every amount is typed before anything is summed, so totals are provable."], ["03", "Ask", "Each finding becomes a specific question you can send the contractor."]].map(([n, t, d]) => (
-            <div key={n} className="rounded-xl border border-line bg-card p-3.5">
-              <div className="num text-[10px] font-semibold text-brand">{n}</div>
-              <h2 className="mt-1 text-[13px] font-semibold text-ink">{t}</h2>
-              <p className="mt-1 text-[11.5px] leading-relaxed text-ink-mute">{d}</p>
-            </div>
-          ))}
+        <div className="qc-hero-art" aria-label="Illustration of a contractor quote being reviewed">
+          <div className="qc-blueprint"></div>
+          <div className="qc-paper">
+            <div className="qc-paper-title">CONTRACTOR QUOTE</div>
+            <div className="qc-paper-rule"></div>
+            <div className="qc-paper-lines"><i></i><i></i><i></i><i></i></div>
+            <div className="qc-paper-items"><span>Subtotal</span><b>$12,500</b><span>Tax</span><b>$1,000</b><strong>Total</strong><strong className="qc-circled">$13,500</strong></div>
+            <div className="qc-paper-lines lower"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div className="qc-pencil"></div>
+          <div className="qc-sticky-note"><b>✓</b> Check the math<br/><b>✓</b> Find exclusions<br/><b>✓</b> Ask questions</div>
         </div>
       </div>
-
-      <div className="animate-rise [animation-delay:120ms]">
-        <Uploader onFiles={onFiles} onPaste={onPaste} busy={busy} progress={progress} />
-        {error && <p role="alert" className="mt-3 rounded-lg border border-risk-line bg-risk-soft px-3.5 py-2.5 text-[12px] text-risk">{error}</p>}
-        <div className="mt-3 rounded-xl border border-line bg-card p-4">
-          <div className="label mb-1.5">What you get back</div>
-          <ul className="space-y-1.5 text-[12px] text-ink-soft">
-            <li className="flex gap-2"><span className="text-brand">·</span>A verdict you can trace, line by line, back to the page it came from.</li>
-            <li className="flex gap-2"><span className="text-brand">·</span>Four headline readings: confidence, scope coverage, pricing clarity, risk.</li>
-            <li className="flex gap-2"><span className="text-brand">·</span>A ready-to-send list of questions, plus an optional AI second opinion.</li>
-          </ul>
-        </div>
+      <div className="qc-feature-grid">
+        <article className="qc-feature"><div className="qc-feature-icon">▦</div><div><h2>Double-counting</h2><p>A common error: adding subtotal rows on top of the line items. QuoteCheck classifies every row first, so subtotals are checkpoints, never added.</p></div></article>
+        <article className="qc-feature"><div className="qc-feature-icon">♙</div><div><h2>Local first</h2><p>Your PDF is read and analyzed on your device. Only the optional AI review sends text off-device, and only when you choose it.</p></div></article>
+        <article className="qc-feature"><div className="qc-feature-icon">⌕</div><div><h2>Verbatim</h2><p>Every text finding includes the exact quote and page number, so you can verify each claim yourself. AI findings that cannot be matched word-for-word are discarded.</p></div></article>
       </div>
+      <div className="qc-disclaimer"><span>!</span> QuoteCheck flags items worth asking about. It isn't legal or financial advice, and a flag is not a verdict on any contractor.</div>
+      <div className="qc-how"><div className="qc-kicker">A clearer quote in three steps</div><div className="qc-how-grid"><div><b>01 / READ</b><h3>Bring your quote</h3><p>Upload a PDF or paste the text. Scanned pages can be read with OCR.</p></div><div><b>02 / RECONCILE</b><h3>Check the details</h3><p>Line items, totals, exclusions, and potential red flags are checked.</p></div><div><b>03 / ASK</b><h3>Know what to ask</h3><p>Get specific questions you can take back to the contractor.</p></div></div></div>
     </section>
   );
 }
