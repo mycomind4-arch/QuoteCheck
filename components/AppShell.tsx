@@ -23,7 +23,7 @@ export function AppShell({ view, onView, onIndustry, tradeFocus, counts, childre
   counts: { analyses: number; review: number }; children: React.ReactNode;
 }) {
   const [menu, setMenu] = useState(false);
-  const [industries, setIndustries] = useState(false);
+  const [industries, setIndustries] = useState(false);\n  const landing = view === "analyze" && counts.analyses === 0;
 
   const go = (v: View) => { onView(v); setMenu(false); };
 
@@ -76,45 +76,30 @@ export function AppShell({ view, onView, onIndustry, tradeFocus, counts, childre
 
   return (
     <div className="min-h-screen bg-page">
-      <header className="sticky top-0 z-40 bg-shell text-white">
-        <div className="flex h-14 items-center gap-2 px-3 sm:px-5">
-          <button type="button" onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu}
-            className="focus-ring -ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 lg:hidden">
-            <svg className="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden><path d="M3 6h14M3 10h14M3 14h14" /></svg>
-          </button>
-          <button type="button" onClick={() => go("dashboard")} className="focus-ring flex min-h-[36px] items-center gap-2.5 rounded-lg pr-1" aria-label="QuoteCheck AI home">
-            <Logo />
-          </button>
-          <span className="ml-3 hidden border-l border-white/15 pl-3 text-[11px] leading-tight text-white/60 xl:block">Contractor Quote &amp; Estimate Investigator</span>
-
-          <nav className="ml-auto hidden items-center gap-1 md:flex" aria-label="Primary">
-            {(["analyze", "compare", "reports"] as View[]).map((v) => (
-              <button key={v} type="button" onClick={() => go(v)} aria-current={view === v ? "page" : undefined}
-                className={`focus-ring min-h-[34px] rounded-lg px-3 text-[12.5px] font-medium transition ${view === v ? "bg-white/12 text-white" : "text-white/60 hover:bg-white/10 hover:text-white"}`}>
-                {v === "analyze" ? "Analyze Quote" : v === "compare" ? "Compare Quotes" : "My Reports"}
-              </button>
-            ))}
-          </nav>
-
-          <div className="ml-auto flex items-center gap-2 md:ml-3">
-            {counts.analyses > 0 && (
-              <button type="button" onClick={() => go("analyze")} className="focus-ring hidden min-h-[32px] items-center gap-1.5 rounded-lg border border-white/20 px-2.5 text-[11.5px] font-medium text-white/80 transition hover:bg-white/10 sm:flex">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand-line" />Private by default
-              </button>
-            )}
-            <button type="button" onClick={() => go("help")} className="focus-ring min-h-[32px] rounded-lg bg-sand px-2.5 text-[11.5px] font-semibold text-sand-ink transition hover:bg-white">Pro</button>
-            <button type="button" onClick={() => go("help")} aria-label="Account and privacy" className="focus-ring flex h-8 w-8 items-center justify-center rounded-full bg-white/12 text-[11px] font-semibold text-white transition hover:bg-white/20">
-              <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden><circle cx="10" cy="7" r="3" /><path d="M4 17c0-3 2.7-5 6-5s6 2 6 5" /></svg>
-            </button>
+      {landing ? (
+        <header className="qc-site-header">
+          <a href="/" className="qc-wordmark" aria-label="QuoteCheck home"><span className="qc-mark"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 19 22 5l17 14v20H5z" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round"/><path d="m14 22 7 7 16-18" fill="none" stroke="#C9232C" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span>Quote<span>Check</span></span></a>
+          <div className="qc-private-pill"><span>♙</span> Private by default</div>
+          <nav aria-label="Main navigation"><a href="#how-it-works">How It Works</a><a href="#supported-trades">Supported Trades⌄</a><a href="#about">About</a><a href="/privacy">Privacy</a></nav>
+          <button type="button" className="qc-header-cta" onClick={() => document.getElementById("quote-uploader")?.scrollIntoView({behavior:"smooth",block:"center"})}>Try It Free</button>
+        </header>
+      ) : (
+        <header className="sticky top-0 z-40 bg-shell text-white">
+          <div className="flex h-14 items-center gap-2 px-3 sm:px-5">
+            <button type="button" onClick={() => setMenu(true)} aria-label="Open menu" aria-expanded={menu} className="focus-ring -ml-1 flex h-9 w-9 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 lg:hidden"><svg className="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden><path d="M3 6h14M3 10h14M3 14h14" /></svg></button>
+            <button type="button" onClick={() => go("dashboard")} className="focus-ring flex min-h-[36px] items-center gap-2.5 rounded-lg pr-1" aria-label="QuoteCheck AI home"><Logo /></button>
+            <span className="ml-3 hidden border-l border-white/15 pl-3 text-[11px] leading-tight text-white/60 xl:block">Contractor Quote &amp; Estimate Investigator</span>
+            <nav className="ml-auto hidden items-center gap-1 md:flex" aria-label="Primary">{(["analyze","compare","reports"] as View[]).map((v) => <button key={v} type="button" onClick={() => go(v)} aria-current={view === v ? "page" : undefined} className={`focus-ring min-h-[34px] rounded-lg px-3 text-[12.5px] font-medium transition ${view === v ? "bg-white/12 text-white" : "text-white/60 hover:bg-white/10 hover:text-white"}`}>{v === "analyze" ? "Analyze Quote" : v === "compare" ? "Compare Quotes" : "My Reports"}</button>)}</nav>
+            <div className="ml-auto flex items-center gap-2 md:ml-3">{counts.analyses > 0 && <button type="button" onClick={() => go("analyze")} className="focus-ring hidden min-h-[32px] items-center gap-1.5 rounded-lg border border-white/20 px-2.5 text-[11.5px] font-medium text-white/80 transition hover:bg-white/10 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-brand-line" />Private by default</button>}<button type="button" onClick={() => go("help")} className="focus-ring min-h-[32px] rounded-lg bg-sand px-2.5 text-[11.5px] font-semibold text-sand-ink transition hover:bg-white">Help</button></div>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
 
-      <div className="mx-auto flex w-full max-w-[1440px]">
-        <nav aria-label="Sections" className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-52 shrink-0 bg-shell lg:block">
+      <div className={landing ? "w-full" : "mx-auto flex w-full max-w-[1440px]"}>
+        <nav aria-label="Sections" className={landing ? "hidden" : "sticky top-14 hidden h-[calc(100vh-3.5rem)] w-52 shrink-0 bg-shell lg:block"}>
           {sidebar}
         </nav>
-        <main className="min-w-0 flex-1 px-3 py-5 sm:px-5 sm:py-6 lg:px-7">{children}</main>
+        <main className={landing ? "w-full" : "min-w-0 flex-1 px-3 py-5 sm:px-5 sm:py-6 lg:px-7"}>{children}</main>
       </div>
 
       {menu && (
