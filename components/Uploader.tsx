@@ -15,7 +15,7 @@ export function Uploader({ onFiles, onPaste, busy, progress }: {
   }, [onFiles]);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-card shadow-card">
+    <div id="quote-uploader" className="overflow-hidden rounded-xl border border-line bg-card shadow-card">
       <div className="flex gap-1 border-b border-line bg-page/60 p-1.5" role="tablist" aria-label="How to add your quote">
         {(["pdf", "paste"] as const).map((m) => (
           <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
