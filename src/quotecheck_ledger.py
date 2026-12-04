@@ -147,23 +147,25 @@ def build_ledger(rows: Iterable[LedgerRow], *, tolerance: Decimal = CENT) -> Led
     payments = _sum(r for r in unique if r.row_type in {RowType.DEPOSIT, RowType.PAYMENT})
 
     recs: list[Reconciliation] = []
+    document_checkpoints = [r for r in unique if r.row_type == RowType.DOCUMENT_SUBTOTAL]
     for row in unique:
-        if row.row_type not in {RowType.CATEGORY_SUBTOTAL, RowType.DOCUMENT_SUBTOTAL}:
-            continue
         if row.row_type == RowType.CATEGORY_SUBTOTAL and row.category:
             actual = _sum(
                 r for r in included
                 if r.category == row.category and r.row_type in CHARGE_TYPES | REDUCTION_TYPES
             )
-            # A category subtotal is interpreted as a net checkpoint.
             expected = row.amount
             label = f"category:{row.category}"
-        else:
-            actual = pretax
-            expected = row.amount
-            label = "document_subtotal"
-        delta = money(actual - expected)
-        recs.append(Reconciliation(label, expected, actual, delta, abs(delta) <= tolerance))
+            delta = money(actual - expected)
+            recs.append(Reconciliation(label, expected, actual, delta, abs(delta) <= tolerance))
+
+    # Several documents print intermediate/page subtotals. Without explicit
+    # scope metadata, only the last document subtotal can be compared to the
+    # complete ledger; earlier ones are preserved as evidence but not misjudged.
+    if document_checkpoints:
+        row = document_checkpoints[-1]
+        delta = money(pretax - row.amount)
+        recs.append(Reconciliation("document_subtotal", row.amount, pretax, delta, abs(delta) <= tolerance))
 
     if printed_total is not None:
         delta = money(calculated_total - printed_total)
