@@ -1,0 +1,31 @@
+{
+  "fixture_id": "apex-roofing-rq-2026-88421",
+  "source_filename": "Apex_Roofing_Quote_RQ-2026-88421.pdf",
+  "source_pages": 2,
+  "synthetic": true,
+  "currency": "USD",
+  "materials_subtotal": "7975.45",
+  "labor_subtotal": "6875.20",
+  "page_1_subtotal": "14850.65",
+  "other_charges": [
+    {
+      "description": "Dumpster",
+      "amount": "875.00"
+    },
+    {
+      "description": "Permits",
+      "amount": "312.00"
+    },
+    {
+      "description": "Job-site protection",
+      "amount": "175.00"
+    }
+  ],
+  "other_charges_subtotal": "1362.00",
+  "contractor_subtotal": "16212.65",
+  "tax_rate": "0.0825",
+  "sales_tax": "1337.54",
+  "project_total": "17550.19",
+  "payment_schedule_total": "17550.20",
+  "previous_quotecheck_confirmed_line_items_total": "32425.30"
+}
