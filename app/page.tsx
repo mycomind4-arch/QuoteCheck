@@ -36,7 +36,7 @@ export default function Home() {
         const pageLines = [...rows.entries()]
           .sort((a, b) => b[0] - a[0])
           .map(([, row]) => row.sort((a, b) => a.x - b.x).map(part => part.text).join(" "));
-        pages.push(pageLines.join("\\n"));
+        pages.push(pageLines.join("\n"));
       }
       const extracted = pages.map((p, i) => `PAGE ${i + 1}\n${p}`).join("\n\n");
       setManualText(extracted);
