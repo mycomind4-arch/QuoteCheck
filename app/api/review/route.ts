@@ -38,11 +38,36 @@ export async function POST(req: Request) {
   if (!rl.ok) return json({ error: "rate_limited", message: "Too many reviews. Please wait a moment." }, 429, { "Retry-After": String(rl.retryAfter) });
 
   if (!(req.headers.get("content-type") ?? "").includes("application/json")) return json({ error: "bad_request" }, 415);
-  const len = Number(req.headers.get("content-length") ?? 0);
-  if (len > 400_000) return json({ error: "too_large", message: "Document is too large for AI review." }, 413);
+  // Browser requests must be same-origin. Reject cross-origin callers before reading a body.
+  const origin = req.headers.get("origin");
+  if (origin) {
+    try { if (new URL(origin).origin !== new URL(req.url).origin) return json({ error: "forbidden" }, 403); }
+    catch { return json({ error: "forbidden" }, 403); }
+  }
 
+  const len = Number(req.headers.get("content-length") ?? 0);
+  const MAX_BODY_BYTES = 400_000;
+  if (Number.isFinite(len) && len > MAX_BODY_BYTES) return json({ error: "too_large", message: "Document is too large for AI review." }, 413);
+
+  // Enforce the cap while streaming, including requests without Content-Length.
   let body: unknown;
-  try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
+  try {
+    if (!req.body) return json({ error: "bad_request" }, 400);
+    const reader = req.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_BODY_BYTES) { await reader.cancel(); return json({ error: "too_large", message: "Document is too large for AI review." }, 413); }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    body = JSON.parse(new TextDecoder().decode(bytes));
+  } catch { return json({ error: "bad_request" }, 400); }
   const pages = parsePages(body);
   if (!pages) return json({ error: "invalid_document", message: "Document text is missing or too large for AI review." }, 400);
 

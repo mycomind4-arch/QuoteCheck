@@ -64,5 +64,5 @@ export function QuestionsSection({ a }: { a: Analysis }) {
 }
 
 export function SingleReport({ a, onRetryAi }: { a: Analysis; onRetryAi?: () => void }) {
-  return (<div className="space-y-16"><ReportHeader a={a} /><AiPanel a={a} onRetry={onRetryAi} /><LedgerSection a={a} /><FindingsSection a={a} /><QuestionsSection a={a} /></div>);
+  return (<div className="space-y-16"><ReportHeader a={a} /><AiPanel a={a} onRun={onRetryAi} onRetry={onRetryAi} /><LedgerSection a={a} /><FindingsSection a={a} /><QuestionsSection a={a} /></div>);
 }

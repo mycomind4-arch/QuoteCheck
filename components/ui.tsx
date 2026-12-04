@@ -20,12 +20,7 @@ export function SevChip({ sev }: { sev: Severity }) {
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <div className={`flex items-center gap-2.5 ${className}`}>
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden>
-        <rect x="3" y="2" width="22" height="28" rx="2" fill="#16140F" />
-        <path d="M8 10h12M8 15h12M8 20h7" stroke="#F6F1E7" strokeWidth="1.6" strokeLinecap="round" />
-        <circle cx="23" cy="22" r="7.5" fill="#D63A1F" />
-        <path d="M19.6 22.2l2.3 2.3 4.2-4.6" stroke="#FBF8F1" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <img src="/brand/quotecheck-mark.png" width="30" height="30" alt="" aria-hidden="true" className="h-[30px] w-[30px] object-contain" />
       <span className="font-display text-[22px] font-semibold tracking-tight">QuoteCheck</span>
     </div>
   );

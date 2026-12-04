@@ -4,7 +4,7 @@
 
 Drop in a contractor quote (PDF, scan, or pasted text). QuoteCheck reconciles the math, surfaces what was
 left out, flags red flags, and writes the questions to ask. Your document is analyzed in your browser;
-only the optional AI review sends text to Cloudflare Workers AI, and nothing is stored.
+AI review is off by default. If you opt in, extracted quote text is sent to Cloudflare Workers AI; the original PDF is not sent. QuoteCheck does not intentionally save quote contents to an account or database.
 
 ## What it does
 
@@ -15,7 +15,7 @@ only the optional AI review sends text to Cloudflare Workers AI, and nothing is 
 | **Scope gaps** | Trade-aware (roofing, HVAC, plumbing, electrical, painting, flooring, remodel, windows, landscaping). A gap is raised only when the document is silent on a topic. |
 | **Red flags** | Cash-only, pressure to sign, big up-front payments, non-refundable deposits, open-ended pricing, and more. |
 | **Compare bids** | Side-by-side, including detection of a "cheapest" bid that is cheap because scope was left out. |
-| **AI second opinion** | Cloudflare Workers AI reads context and fine print rules can't. See below. |
+| **Optional AI second opinion** | Off by default. With your permission, extracted quote text is sent to Cloudflare Workers AI for additional observations. |
 | **Scans** | Tesseract.js OCR in the browser for image-only pages. |
 
 ## How the AI is kept honest
@@ -36,7 +36,7 @@ while still listed in the docs), so ids live in one place and failures fall thro
 
 ```bash
 npm install
-npm test            # 110 tests: engine, money parsing, messy real-world cases, AI verification
+npm test            # 113 tests: engine, money parsing, messy real-world cases, AI verification
 npm run typecheck
 npm run dev         # UI on :3000 (AI review needs the Workers runtime, see below)
 ```
