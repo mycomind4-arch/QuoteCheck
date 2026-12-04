@@ -3,7 +3,6 @@ import { useMemo, useState } from "react";
 import { fmt } from "@/lib/money";
 import type { Analysis, Finding, FindingKind } from "@/lib/types";
 import { SEV } from "./ui";
-import { CONFIDENCE_HINT, confidenceOf } from "./metrics";
 
 const KIND: Record<FindingKind, string> = {
   math: "Math", exclusion: "Left out", scope_gap: "Not mentioned", red_flag: "Red flag",
@@ -17,19 +16,18 @@ const FILTERS: { key: "all" | FindingKind; label: string }[] = [
 function Row({ f, onEvidence }: { f: Finding; onEvidence: (f: Finding) => void }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const confidence = confidenceOf(f);
   return (
     <article className="border-b border-line last:border-0">
       <div className="flex items-start gap-3 px-4 py-3.5 sm:px-5">
-        <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${SEV[f.severity].dot}`} aria-hidden />
         <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="focus-ring min-w-0 flex-1 rounded-md text-left">
           <h3 className="text-[14px] font-semibold leading-snug text-ink">{f.title}</h3>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink-mute">
+            <span className={`pill px-1.5 py-0 text-[10px] font-semibold uppercase tracking-wide ${SEV[f.severity].chip}`}>{SEV[f.severity].label}</span>
             <span>{KIND[f.kind]}</span>
             {f.page ? <span className="num">· p{f.page}</span> : null}
             {f.exposureCents ? <span className="num font-medium text-risk">· up to {fmt(f.exposureCents)}</span> : null}
             {f.ai && <span className="pill border border-line bg-page px-1.5 py-0 text-[10px] font-medium text-ink-soft" title="Found by the AI reviewer. Its quote was verified against your document.">AI-assisted</span>}
-            <span className="num rounded bg-page-deep px-1.5 py-0.5 text-[10px] font-medium text-ink-soft" title={CONFIDENCE_HINT}>Confidence {confidence}%</span>
+            {f.quote ? null : <span className="rounded bg-page-deep px-1.5 py-0.5 text-[10px] font-medium text-ink-soft" title="Nothing here is quoted from your document: this is a topic the quote never covers.">No quote</span>}
           </div>
         </button>
         <button type="button" onClick={() => { setOpen(true); onEvidence(f); }}

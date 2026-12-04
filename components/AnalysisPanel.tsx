@@ -6,7 +6,7 @@ import { FindingsSection } from "./Findings";
 import { LedgerSection } from "./Ledger";
 import { PriceInsights } from "./PriceInsights";
 import { QuestionsSection, SuggestedQuestion } from "./Report";
-import { headlineMetrics, itemsToReview } from "./metrics";
+import { flaggedExposure, headlineMetrics, itemsToReview } from "./metrics";
 import { Meter } from "./ui";
 
 export type PanelTab = "report" | "line-items" | "pricing" | "recommendations";
@@ -26,6 +26,7 @@ export function AnalysisPanel({ a, tab, onTab, onEvidence, onCompare, onRetryAi 
   const total = a.ledger.printedTotalCents ?? a.ledger.calculatedTotalCents;
   const metrics = headlineMetrics(a);
   const critical = review.filter((f) => f.severity === "critical").length;
+  const flagged = flaggedExposure(a);
 
   return (
     <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-card shadow-card">
@@ -59,9 +60,14 @@ export function AnalysisPanel({ a, tab, onTab, onEvidence, onCompare, onRetryAi 
               <p className="mt-2 max-w-md text-[12px] leading-relaxed text-ink-soft">{a.score.verdict}</p>
             </div>
             {review.length > 0 ? (
-              <div className="rounded-lg border border-sand-line bg-sand px-3.5 py-2.5 sm:w-[152px]">
+              <div className="rounded-lg border border-sand-line bg-sand px-3.5 py-2.5 sm:w-[172px]">
                 <div className="num text-[15px] font-semibold text-sand-ink">{review.length} item{review.length === 1 ? "" : "s"} to review</div>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-sand-ink/80">{critical ? `${critical} critical, start there` : "worth a question before signing"}</p>
+                {flagged.cents > 0 ? (
+                  <p className="num mt-1 text-[13px] font-semibold leading-tight text-risk">up to {fmt(flagged.cents)} flagged</p>
+                ) : (
+                  <p className="mt-1 text-[11px] leading-relaxed text-sand-ink/80">no priced exposure</p>
+                )}
+                <p className="mt-1 text-[11px] leading-relaxed text-sand-ink/80">{critical ? `${critical} critical, start there` : "worth a question before signing"}</p>
               </div>
             ) : (
               <div className="rounded-lg border border-ok-line bg-ok-soft px-3.5 py-2.5 sm:w-[152px]">

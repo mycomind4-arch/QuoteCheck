@@ -20,9 +20,6 @@ export function confidenceOf(f: Finding): number {
   return Math.max(62, Math.min(97, n));
 }
 
-export const CONFIDENCE_HINT =
-  "How strongly this item is anchored in your document: a verbatim quote and a page citation raise it, and arithmetic findings are provable.";
-
 export interface Reading {
   label: string;
   value: string;
@@ -33,6 +30,15 @@ export interface Reading {
 
 export function itemsToReview(a: Analysis): Finding[] {
   return a.findings.filter((f) => f.severity !== "info");
+}
+
+/** Total priced exposure of the items worth acting on, and how many carry an amount. */
+export function flaggedExposure(a: Analysis): { cents: number; count: number } {
+  const withAmount = itemsToReview(a).filter((f) => (f.exposureCents ?? 0) > 0);
+  return {
+    cents: withAmount.reduce((n, f) => n + (f.exposureCents ?? 0), 0),
+    count: withAmount.length,
+  };
 }
 
 export function headlineMetrics(a: Analysis): Reading[] {
