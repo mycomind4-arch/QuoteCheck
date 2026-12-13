@@ -1,0 +1,57 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 513 >>
+stream
+BT
+/F1 10 Tf
+50 790 Td
+(VOLTLINE ELECTRIC) Tj
+0 -22 Td
+(Quote # VE-26005   Date: December 3, 2026) Tj
+0 -22 Td
+(Project: Panel upgrade) Tj
+0 -22 Td
+(200A electrical panel  $2,200.00) Tj
+0 -22 Td
+(Breakers and materials  $850.00) Tj
+0 -22 Td
+(Labor  $1,450.00) Tj
+0 -22 Td
+(Permit and inspection  $300.00) Tj
+0 -22 Td
+(Subtotal  $4,800.00) Tj
+0 -22 Td
+(Project Total  $4,800.00) Tj
+0 -22 Td
+(Payment schedule: 80% due at signing; 20% due when materials arrive.) Tj
+0 -22 Td
+(Warranty: 1 year labor.) Tj
+0 -22 Td
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+875
+%%EOF

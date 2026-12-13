@@ -111,6 +111,13 @@ function detectExclusions(hits: Hit[]): Finding[] {
   const out: Finding[] = [];
   const seen = new Set<string>();
   for (const h of hits) {
+    // Owner choice/approval is not a contractor scope exclusion.
+    if (
+      /\b(?:selection|selected|choice|choose|approval|approved|decision)\b.{0,50}\bby\s+(?:the\s+)?(?:owner|homeowner|client|customer)\b/i.test(
+        h.line,
+      )
+    )
+      continue;
     for (const p of EXCLUSION_PATTERNS) {
       if (p.re.test(h.line)) {
         const key = h.line.toLowerCase().slice(0, 80);
@@ -244,6 +251,13 @@ const RED_FLAGS: { re: RegExp; sev: Severity; title: string; why: string; ask: s
     title: "Open-ended pricing (time & materials / cost-plus)",
     why: "There is no cap, so the final bill is whatever the job ends up costing plus markup.",
     ask: "Can we set a not-to-exceed cap?",
+  },
+  {
+    re: /\b(?:change\s+orders?|additional\s+work)\b.{0,90}\b(?:verbally|verbal\s+approval|prevailing\s+rates?|contractor\s+discretion)\b/i,
+    sev: "high",
+    title: "Uncontrolled change-order pricing",
+    why: "The quote allows extra work to be approved informally or billed at rates that are not stated. That makes the final price difficult to control.",
+    ask: "Please require written approval for every change order and list the labor and material rates before work begins.",
   },
   {
     re: /\b(as\s+needed|misc(ellaneous)?|various|etc\.?|and\s+more|other\s+items?|sundry|incidentals|incidental\s+(?:costs?|charges?|expenses?|items?))\b/i,
@@ -403,6 +417,77 @@ function detectPaymentTerms(ledger: LedgerResult): Finding[] {
   return out;
 }
 
+function detectPercentageDeposit(hits: Hit[], ledger: LedgerResult): Finding[] {
+  const total = ledger.printedTotalCents ?? ledger.calculatedTotalCents;
+  if (!total) return [];
+  const hit = hits.find(({ line }) =>
+    /\b(\d{1,3}(?:\.\d+)?)\s*%\s*(?:of\s+(?:the\s+)?(?:total|contract|price)\s*)?(?:is\s*)?(?:due|payable)\s+(?:at|upon|before)\s+(?:signing|contract\s+signing|work\s+starts?)\b/i.test(
+      line,
+    ),
+  );
+  if (!hit) return [];
+  const match = hit.line.match(/\b(\d{1,3}(?:\.\d+)?)\s*%/);
+  const pct = match ? Number(match[1]) : 0;
+  if (pct <= 33) return [];
+  const amount = Math.round((total * pct) / 100);
+  return [
+    {
+      id: id("pay-pct"),
+      kind: "payment_term" as const,
+      severity: pct > 50 ? ("critical" as const) : ("high" as const),
+      title: `${pct}% of the project price is due at signing`,
+      why: `The quote asks for ${pct}% (${fmt(amount)} based on the stated or calculated total) before work begins. This front-loads your financial risk. Deposit limits vary by state; verify the applicable rule before paying.`,
+      quote: clip(hit.line),
+      page: hit.page,
+      ask: "Please tie payments to completed, verifiable milestones and confirm the deposit complies with my state's home-improvement rules.",
+      exposureCents: amount,
+    },
+  ];
+}
+
+// ── Duplicate charges and missing totals ────────────────────────────────────
+function detectDuplicateCharges(ledger: LedgerResult): Finding[] {
+  const groups = new Map<string, typeof ledger.included>();
+  for (const row of ledger.included) {
+    if (row.type !== "line_item" && row.type !== "fee") continue;
+    const key = `${row.description
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim()}|${row.cents}`;
+    const group = groups.get(key) ?? [];
+    group.push(row);
+    groups.set(key, group);
+  }
+  return [...groups.values()]
+    .filter((group) => group.length > 1)
+    .map((group) => ({
+      id: id("duplicate"),
+      kind: "red_flag" as const,
+      severity: "medium" as const,
+      title: `Possible duplicate charge: ${group[0].description}`,
+      why: `The same line-item description and amount (${fmt(group[0].cents)}) appear ${group.length} times. This may be legitimate if it covers separate locations or quantities, but ask the contractor to confirm each occurrence before paying.`,
+      quote: group.map((row) => clip(row.evidence.text, 100)).join(" | "),
+      page: group[0].evidence.page,
+      ask: `Please confirm why "${group[0].description}" is listed ${group.length} times at ${fmt(group[0].cents)} each, and identify the separate work or locations.`,
+      exposureCents: group.slice(1).reduce((sum, row) => sum + row.cents, 0),
+    }));
+}
+
+function detectMissingPrintedTotal(ledger: LedgerResult): Finding[] {
+  if (ledger.printedTotalCents !== null) return [];
+  return [
+    {
+      id: id("missing-total"),
+      kind: "math",
+      severity: "medium",
+      title: "No printed project total",
+      why: `The document does not state a final project total. QuoteCheck can calculate ${fmt(ledger.calculatedTotalCents)} from the amounts it recognized, but the contractor should put the agreed total in writing, including applicable tax and fees.`,
+      ask: "Please issue a revised quote showing one clear, all-in project total, including tax and every fee.",
+      exposureCents: undefined,
+    },
+  ];
+}
+
 // ── Math findings from the ledger ────────────────────────────────────────────
 function mathFindings(ledger: LedgerResult): Finding[] {
   const out: Finding[] = [];
@@ -476,9 +561,12 @@ export function analyzeText(pages: PageText[], trade: TradeKey, ledger: LedgerRe
   const full = hits.map((h) => h.line).join("\n");
   const findings = [
     ...mathFindings(ledger),
+    ...detectMissingPrintedTotal(ledger),
+    ...detectDuplicateCharges(ledger),
     ...detectCaliforniaDeposit(full, ledger),
     ...detectFictionalPhoneNumbers(hits),
     ...detectPaymentTerms(ledger),
+    ...detectPercentageDeposit(hits, ledger),
     ...detectRedFlags(hits),
     ...detectExclusions(hits),
     ...detectAllowances(hits),
