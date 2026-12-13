@@ -1,13 +1,5 @@
 import { useState } from "react";
-import {
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Copy,
-  Download,
-  FileText,
-  ShieldAlert,
-} from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Copy, Download, FileText, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Analysis, Finding, LedgerRow } from "@/lib/quotecheck-engine/types";
 import { LectorPdfViewer } from "@/components/quotecheck/lector-pdf-viewer";
@@ -49,16 +41,39 @@ function ScoreMark({ value, grade }: { value: number; grade: string }) {
 
   return (
     <div className="relative grid h-32 w-32 shrink-0 place-items-center text-[#147b78]">
-      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
-        <circle cx="50" cy="50" r={radius} stroke="currentColor" strokeOpacity=".13" strokeWidth="7" fill="none" />
+      <svg
+        viewBox="0 0 100 100"
+        className="absolute inset-0 h-full w-full -rotate-90"
+        aria-hidden="true"
+      >
         <circle
-          cx="50" cy="50" r={radius} stroke="currentColor" strokeWidth="7" fill="none"
-          strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={offset}
+          cx="50"
+          cy="50"
+          r={radius}
+          stroke="currentColor"
+          strokeOpacity=".13"
+          strokeWidth="7"
+          fill="none"
+        />
+        <circle
+          cx="50"
+          cy="50"
+          r={radius}
+          stroke="currentColor"
+          strokeWidth="7"
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
         />
       </svg>
       <div className="relative text-center text-[#17212b]">
-        <div className={`font-mono text-4xl font-semibold leading-none tracking-tight ${tone}`}>{value}</div>
-        <div className="mt-2 text-[10px] font-bold uppercase tracking-[.18em] text-slate-500">Grade {grade}</div>
+        <div className={`font-mono text-4xl font-semibold leading-none tracking-tight ${tone}`}>
+          {value}
+        </div>
+        <div className="mt-2 text-[10px] font-bold uppercase tracking-[.18em] text-slate-500">
+          Grade {grade}
+        </div>
       </div>
     </div>
   );
@@ -96,44 +111,69 @@ function FindingCard({
         onClick={() => setExpanded(!expanded)}
         aria-expanded={expanded}
       >
-        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-xs font-bold ${severity}`}>
+        <span
+          className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-xs font-bold ${severity}`}
+        >
           {String(index + 1).padStart(2, "0")}
         </span>
         <span className="min-w-0 flex-1">
-          <span className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-[.12em] ${severity}`}>
+          <span
+            className={`inline-flex rounded-full border px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-[.12em] ${severity}`}
+          >
             {severityLabels[finding.severity] ?? finding.severity}
           </span>
           <span className="mt-2 block text-[10px] font-bold uppercase tracking-[.12em] text-slate-400">
             {kindLabels[finding.kind] ?? finding.kind.replaceAll("_", " ")}
             {finding.page ? ` · Page ${finding.page}` : ""}
           </span>
-          <span className="mt-1 block text-[14px] font-semibold leading-snug text-[#1c2a33]">{finding.title}</span>
+          <span className="mt-1 block text-[14px] font-semibold leading-snug text-[#1c2a33]">
+            {finding.title}
+          </span>
         </span>
-        {expanded ? <ChevronUp className="mt-1 h-4 w-4 shrink-0 text-slate-400" /> : <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-slate-400" />}
+        {expanded ? (
+          <ChevronUp className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
+        ) : (
+          <ChevronDown className="mt-1 h-4 w-4 shrink-0 text-slate-400" />
+        )}
       </button>
       {expanded ? (
         <div className="space-y-4 border-t border-[#edf0f0] px-4 py-4 sm:px-5">
           {finding.quote ? (
             <blockquote className="border-l-[3px] border-[#d4a14f] bg-[#faf8f2] px-4 py-3 text-[13px] leading-relaxed text-[#394650]">
-              <span className="mb-1 block text-[9px] font-extrabold uppercase tracking-[.14em] text-slate-400">Quoted from your document</span>
+              <span className="mb-1 block text-[9px] font-extrabold uppercase tracking-[.14em] text-slate-400">
+                Quoted from your document
+              </span>
               “{finding.quote}”
             </blockquote>
           ) : null}
           {onViewEvidence && finding.quote ? (
-            <Button variant="outline" size="sm" className="h-8 rounded-md text-[11px]" onClick={onViewEvidence}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-md text-[11px]"
+              onClick={onViewEvidence}
+            >
               <FileText className="mr-1.5 h-3.5 w-3.5" /> View source passage
             </Button>
           ) : null}
           <p className="text-[13px] leading-[1.7] text-[#596771]">
-            <strong className="mr-1 text-[#263640]">Why it matters.</strong>{finding.why}
+            <strong className="mr-1 text-[#263640]">Why it matters.</strong>
+            {finding.why}
           </p>
           {finding.ask ? (
             <div className="flex flex-wrap items-start gap-3 rounded-lg border border-[#e2ebe8] bg-[#f2f7f5] p-3">
               <div className="min-w-0 flex-1">
-                <span className="mb-1 block text-[9px] font-extrabold uppercase tracking-[.14em] text-[#28776d]">Ask the contractor</span>
+                <span className="mb-1 block text-[9px] font-extrabold uppercase tracking-[.14em] text-[#28776d]">
+                  Ask the contractor
+                </span>
                 <p className="text-[12px] leading-relaxed text-[#31434a]">{finding.ask}</p>
               </div>
-              <Button variant="outline" size="sm" className="h-8 shrink-0 bg-white text-[10px]" onClick={copyQuestion}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 shrink-0 bg-white text-[10px]"
+                onClick={copyQuestion}
+              >
                 <Copy className="mr-1 h-3 w-3" /> {copied ? "Copied" : "Copy"}
               </Button>
             </div>
@@ -151,20 +191,35 @@ function LedgerTable({ rows }: { rows: LedgerRow[] }) {
   return (
     <div className="overflow-hidden rounded-xl border border-[#e2e8e8] bg-white">
       <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 bg-[#f6f8f8] px-4 py-3 text-[9px] font-extrabold uppercase tracking-[.13em] text-slate-500">
-        <span>Description / source</span><span>Type</span><span className="text-right">Amount</span>
+        <span>Description / source</span>
+        <span>Type</span>
+        <span className="text-right">Amount</span>
       </div>
       {shown.map((row) => (
-        <div key={row.evidence.id} title={row.reason} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-t border-[#edf0f0] px-4 py-3 text-[11px]">
+        <div
+          key={row.evidence.id}
+          title={row.reason}
+          className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-t border-[#edf0f0] px-4 py-3 text-[11px]"
+        >
           <span className="min-w-0">
             <span className="block truncate font-semibold text-[#263640]">{row.description}</span>
             <span className="font-mono text-[10px] text-slate-400">Page {row.evidence.page}</span>
           </span>
-          <span className="text-[9px] uppercase tracking-wide text-slate-500">{row.type.replaceAll("_", " ")}</span>
-          <span className="whitespace-nowrap text-right font-mono tabular-nums text-[#263640]">{money(row.cents)}</span>
+          <span className="text-[9px] uppercase tracking-wide text-slate-500">
+            {row.type.replaceAll("_", " ")}
+          </span>
+          <span className="whitespace-nowrap text-right font-mono tabular-nums text-[#263640]">
+            {money(row.cents)}
+          </span>
         </div>
       ))}
       {rows.length > 12 ? (
-        <Button variant="ghost" size="sm" className="w-full rounded-none border-t border-[#edf0f0] text-xs" onClick={() => setShowAll(!showAll)}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-full rounded-none border-t border-[#edf0f0] text-xs"
+          onClick={() => setShowAll(!showAll)}
+        >
           {showAll ? "Show fewer rows" : `Show all ${rows.length} rows`}
         </Button>
       ) : null}
@@ -185,11 +240,16 @@ export function LiveAnalysisReport({
   const [exportError, setExportError] = useState("");
   const total = analysis.ledger.printedTotalCents ?? analysis.ledger.calculatedTotalCents;
   const attentionCount = analysis.findings.filter((finding) => finding.severity !== "info").length;
-  const mismatches = analysis.ledger.reconciliations.filter((item) => item.status === "mismatch").length;
+  const mismatches = analysis.ledger.reconciliations.filter(
+    (item) => item.status === "mismatch",
+  ).length;
   const vendor = analysis.meta.vendor ?? analysis.fileName;
   const orderedFindings = [...analysis.findings].sort((a, b) => {
     const order = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
-    return (order[a.severity as keyof typeof order] ?? 5) - (order[b.severity as keyof typeof order] ?? 5);
+    return (
+      (order[a.severity as keyof typeof order] ?? 5) -
+      (order[b.severity as keyof typeof order] ?? 5)
+    );
   });
 
   async function downloadReport() {
@@ -200,7 +260,9 @@ export function LiveAnalysisReport({
       await downloadAnalysisPdf(analysis);
     } catch (error) {
       console.error("QuoteCheck report export failed", error);
-      setExportError("The PDF report could not be generated. Try your browser's Print / Save as PDF option.");
+      setExportError(
+        "The PDF report could not be generated. Try your browser's Print / Save as PDF option.",
+      );
     } finally {
       setExportingPdf(false);
     }
@@ -212,26 +274,46 @@ export function LiveAnalysisReport({
   }
 
   return (
-    <section className="mx-auto mt-9 max-w-6xl space-y-6 text-[#17212b]" aria-label={`QuoteCheck report for ${vendor}`}>
+    <section
+      className="mx-auto mt-9 max-w-6xl space-y-6 text-[#17212b]"
+      aria-label={`QuoteCheck report for ${vendor}`}
+    >
       <header className="flex flex-col justify-between gap-4 border-b border-[#dfe6e6] pb-5 sm:flex-row sm:items-end">
         <div className="min-w-0">
-          <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#147b78]">Quote investigation · Report</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#147b78]">
+            Quote investigation · Report
+          </p>
           <h2 className="mt-2 break-words font-serif text-3xl tracking-tight text-[#172b36] sm:text-[38px]">
             {analysis.meta.project ?? `${analysis.meta.tradeLabel} estimate`}
           </h2>
           <p className="mt-2 text-[12px] text-slate-500">
-            {vendor}{analysis.meta.quoteNumber ? ` · Quote ${analysis.meta.quoteNumber}` : ""}{analysis.meta.date ? ` · ${analysis.meta.date}` : ""}
+            {vendor}
+            {analysis.meta.quoteNumber ? ` · Quote ${analysis.meta.quoteNumber}` : ""}
+            {analysis.meta.date ? ` · ${analysis.meta.date}` : ""}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.1em] text-amber-800">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-500" /> Review recommended
           </span>
-          <Button variant="outline" size="sm" className="h-9 bg-white text-xs" onClick={() => setPdfOpen((open) => !open)} disabled={!sourceFile}>
-            <FileText className="mr-1.5 h-3.5 w-3.5" /> {pdfOpen ? "Hide original PDF" : "Open original PDF"}
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-9 bg-white text-xs"
+            onClick={() => setPdfOpen((open) => !open)}
+            disabled={!sourceFile}
+          >
+            <FileText className="mr-1.5 h-3.5 w-3.5" />{" "}
+            {pdfOpen ? "Hide original PDF" : "Open original PDF"}
           </Button>
-          <Button size="sm" className="h-9 bg-[#173342] text-xs hover:bg-[#234b5a]" onClick={downloadReport} disabled={exportingPdf}>
-            <Download className="mr-1.5 h-3.5 w-3.5" /> {exportingPdf ? "Preparing…" : "Download report PDF"}
+          <Button
+            size="sm"
+            className="h-9 bg-[#173342] text-xs hover:bg-[#234b5a]"
+            onClick={downloadReport}
+            disabled={exportingPdf}
+          >
+            <Download className="mr-1.5 h-3.5 w-3.5" />{" "}
+            {exportingPdf ? "Preparing…" : "Download report PDF"}
           </Button>
         </div>
       </header>
@@ -240,32 +322,74 @@ export function LiveAnalysisReport({
         <div className="flex items-center gap-4 sm:flex-col sm:items-center sm:justify-center">
           <ScoreMark value={analysis.score.value} grade={analysis.score.grade} />
           <div className="sm:text-center">
-            <p className="text-[9px] font-extrabold uppercase tracking-[.16em] text-slate-500">Quote clarity score</p>
-            <p className="mt-1 text-[12px] font-semibold text-[#34464c]">A reading of the document, not a contractor rating</p>
+            <p className="text-[9px] font-extrabold uppercase tracking-[.16em] text-slate-500">
+              Quote clarity score
+            </p>
+            <p className="mt-1 text-[12px] font-semibold text-[#34464c]">
+              A reading of the document, not a contractor rating
+            </p>
           </div>
         </div>
         <div>
-          <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">The second opinion</p>
+          <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">
+            The second opinion
+          </p>
           <h3 className="mt-2 max-w-3xl font-serif text-[23px] leading-tight tracking-tight text-[#1a303b] sm:text-[27px]">
             {analysis.score.verdict}
           </h3>
           <p className="mt-3 max-w-3xl text-[12px] leading-[1.75] text-[#617078]">
-            This report separates document-backed findings from items that need clarification. Open each finding to review the source wording, understand why it matters, and copy a question for the contractor.
+            This report separates document-backed findings from items that need clarification. Open
+            each finding to review the source wording, understand why it matters, and copy a
+            question for the contractor.
           </p>
           <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[#dfe9e5] pt-4 sm:grid-cols-4">
-            <div><p className="text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">Quoted total</p><p className="mt-1 font-mono text-[19px] font-semibold tracking-tight">{total ? money(total) : "—"}</p></div>
-            <div><p className="text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">Pre-tax charges</p><p className="mt-1 font-mono text-[19px] font-semibold tracking-tight">{money(analysis.ledger.pretaxCents)}</p></div>
-            <div><p className="text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">Items to review</p><p className="mt-1 font-mono text-[19px] font-semibold tracking-tight">{attentionCount}</p></div>
-            <div><p className="text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">Math mismatches</p><p className="mt-1 font-mono text-[19px] font-semibold tracking-tight">{mismatches}</p></div>
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">
+                Quoted total
+              </p>
+              <p className="mt-1 font-mono text-[19px] font-semibold tracking-tight">
+                {total ? money(total) : "—"}
+              </p>
+            </div>
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">
+                Pre-tax charges
+              </p>
+              <p className="mt-1 font-mono text-[19px] font-semibold tracking-tight">
+                {money(analysis.ledger.pretaxCents)}
+              </p>
+            </div>
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">
+                Items to review
+              </p>
+              <p className="mt-1 font-mono text-[19px] font-semibold tracking-tight">
+                {attentionCount}
+              </p>
+            </div>
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">
+                Math mismatches
+              </p>
+              <p className="mt-1 font-mono text-[19px] font-semibold tracking-tight">
+                {mismatches}
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {exportError ? <p className="text-xs text-destructive" role="alert">{exportError}</p> : null}
+      {exportError ? (
+        <p className="text-xs text-destructive" role="alert">
+          {exportError}
+        </p>
+      ) : null}
 
       {analysis.warnings.length > 0 ? (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] leading-relaxed text-amber-950">
-          {analysis.warnings.map((warning) => <p key={warning}>{warning}</p>)}
+          {analysis.warnings.map((warning) => (
+            <p key={warning}>{warning}</p>
+          ))}
         </div>
       ) : null}
 
@@ -273,56 +397,108 @@ export function LiveAnalysisReport({
         <section className="space-y-3 rounded-xl border border-[#e2e8e8] bg-white p-4 sm:p-5">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">Source evidence</p>
+              <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">
+                Source evidence
+              </p>
               <h3 className="mt-1 font-serif text-2xl text-[#1a303b]">Read the original quote</h3>
-              <p className="mt-1 text-[11px] text-slate-500">Select a finding to jump to its quoted passage and highlight it on the page.</p>
+              <p className="mt-1 text-[11px] text-slate-500">
+                Select a finding to jump to its quoted passage and highlight it on the page.
+              </p>
             </div>
-            {focusFinding ? <Button size="sm" variant="ghost" onClick={() => setFocusFinding(null)}>Clear selected finding</Button> : null}
+            {focusFinding ? (
+              <Button size="sm" variant="ghost" onClick={() => setFocusFinding(null)}>
+                Clear selected finding
+              </Button>
+            ) : null}
           </div>
-          <LectorPdfViewer file={sourceFile} focus={focusFinding} onClearFocus={() => setFocusFinding(null)} />
+          <LectorPdfViewer
+            file={sourceFile}
+            focus={focusFinding}
+            onClearFocus={() => setFocusFinding(null)}
+          />
         </section>
       ) : null}
 
       <section className="space-y-4">
         <div className="flex items-end justify-between gap-3 border-b border-[#dfe6e6] pb-3">
           <div>
-            <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">Ranked by potential impact</p>
-            <h3 className="mt-1 font-serif text-[25px] text-[#1a303b]">What deserves your attention</h3>
+            <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">
+              Ranked by potential impact
+            </p>
+            <h3 className="mt-1 font-serif text-[25px] text-[#1a303b]">
+              What deserves your attention
+            </h3>
           </div>
-          <span className="font-mono text-[11px] text-slate-400">{analysis.findings.length} findings</span>
+          <span className="font-mono text-[11px] text-slate-400">
+            {analysis.findings.length} findings
+          </span>
         </div>
         {orderedFindings.length ? (
           <div className="grid gap-3 lg:grid-cols-2">
             {orderedFindings.map((finding, index) => (
-              <FindingCard key={finding.id} finding={finding} index={index} onViewEvidence={sourceFile && finding.quote ? () => showEvidence(finding) : undefined} />
+              <FindingCard
+                key={finding.id}
+                finding={finding}
+                index={index}
+                onViewEvidence={
+                  sourceFile && finding.quote ? () => showEvidence(finding) : undefined
+                }
+              />
             ))}
           </div>
         ) : (
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-[13px] text-emerald-900">
-            <Check className="mb-2 h-5 w-5" />No findings were flagged by the current checks. This is not a guarantee that the quote is complete or correct.
+            <Check className="mb-2 h-5 w-5" />
+            No findings were flagged by the current checks. This is not a guarantee that the quote
+            is complete or correct.
           </div>
         )}
       </section>
 
       <section className="space-y-4">
         <div className="border-b border-[#dfe6e6] pb-3">
-          <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">Show your work</p>
+          <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">
+            Show your work
+          </p>
           <h3 className="mt-1 font-serif text-[25px] text-[#1a303b]">Line-item review</h3>
-          <p className="mt-1 max-w-3xl text-[11px] leading-relaxed text-slate-500">Every amount is classified before reconciliation. Subtotals, taxes, totals, and payment checkpoints are checked separately—not counted as new charges.</p>
+          <p className="mt-1 max-w-3xl text-[11px] leading-relaxed text-slate-500">
+            Every amount is classified before reconciliation. Subtotals, taxes, totals, and payment
+            checkpoints are checked separately—not counted as new charges.
+          </p>
         </div>
         <LedgerTable rows={analysis.rows} />
         <div className="grid gap-3 sm:grid-cols-2">
           {analysis.ledger.reconciliations.map((item) => (
-            <div key={item.id} className={`rounded-xl border p-4 ${item.status === "mismatch" ? "border-rose-200 bg-rose-50" : item.status === "rounding" ? "border-amber-200 bg-amber-50" : "border-[#dce9e4] bg-[#f3f8f5]"}`}>
+            <div
+              key={item.id}
+              className={`rounded-xl border p-4 ${item.status === "mismatch" ? "border-rose-200 bg-rose-50" : item.status === "rounding" ? "border-amber-200 bg-amber-50" : "border-[#dce9e4] bg-[#f3f8f5]"}`}
+            >
               <div className="flex items-start justify-between gap-3">
                 <h4 className="text-[12px] font-semibold text-[#263640]">{item.label}</h4>
-                <span className="text-[9px] font-extrabold uppercase tracking-wide">{item.status === "match" ? "Matches" : item.status}</span>
+                <span className="text-[9px] font-extrabold uppercase tracking-wide">
+                  {item.status === "match" ? "Matches" : item.status}
+                </span>
               </div>
               <p className="mt-1 text-[10px] leading-relaxed text-slate-500">{item.detail}</p>
               <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-[10px] tabular-nums">
-                <div><p className="font-sans text-[8px] uppercase tracking-wide text-slate-400">Expected</p>{money(item.expectedCents)}</div>
-                <div><p className="font-sans text-[8px] uppercase tracking-wide text-slate-400">Observed</p>{money(item.actualCents)}</div>
-                <div><p className="font-sans text-[8px] uppercase tracking-wide text-slate-400">Difference</p>{money(item.deltaCents)}</div>
+                <div>
+                  <p className="font-sans text-[8px] uppercase tracking-wide text-slate-400">
+                    Expected
+                  </p>
+                  {money(item.expectedCents)}
+                </div>
+                <div>
+                  <p className="font-sans text-[8px] uppercase tracking-wide text-slate-400">
+                    Observed
+                  </p>
+                  {money(item.actualCents)}
+                </div>
+                <div>
+                  <p className="font-sans text-[8px] uppercase tracking-wide text-slate-400">
+                    Difference
+                  </p>
+                  {money(item.deltaCents)}
+                </div>
               </div>
             </div>
           ))}
@@ -331,24 +507,54 @@ export function LiveAnalysisReport({
 
       <section className="grid gap-5 rounded-2xl border border-[#dce7e3] bg-[#f2f7f5] p-5 sm:grid-cols-[minmax(0,1fr)_220px] sm:p-6">
         <div>
-          <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">Your next move</p>
-          <h3 className="mt-1 font-serif text-[25px] text-[#1a303b]">Questions to ask before you sign</h3>
-          {analysis.ai?.status === "done" && analysis.ai.summary ? <p className="mt-3 rounded-lg border border-violet-100 bg-violet-50 px-3 py-3 text-[11px] leading-relaxed text-violet-950">{analysis.ai.summary}</p> : null}
-          {analysis.ai?.status === "unavailable" ? <p className="mt-3 text-[10px] text-slate-500">{analysis.ai.message}</p> : null}
+          <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">
+            Your next move
+          </p>
+          <h3 className="mt-1 font-serif text-[25px] text-[#1a303b]">
+            Questions to ask before you sign
+          </h3>
+          {analysis.ai?.status === "done" && analysis.ai.summary ? (
+            <p className="mt-3 rounded-lg border border-violet-100 bg-violet-50 px-3 py-3 text-[11px] leading-relaxed text-violet-950">
+              {analysis.ai.summary}
+            </p>
+          ) : null}
+          {analysis.ai?.status === "unavailable" ? (
+            <p className="mt-3 text-[10px] text-slate-500">{analysis.ai.message}</p>
+          ) : null}
           {analysis.questions.length ? (
             <ol className="mt-4 space-y-3">
               {analysis.questions.map((question, index) => (
-                <li key={question} className="flex gap-3 text-[12px] leading-relaxed text-[#394a51]">
-                  <span className="font-mono text-[10px] font-bold text-[#147b78]">{String(index + 1).padStart(2, "0")}</span><span>{question}</span>
+                <li
+                  key={question}
+                  className="flex gap-3 text-[12px] leading-relaxed text-[#394a51]"
+                >
+                  <span className="font-mono text-[10px] font-bold text-[#147b78]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{question}</span>
                 </li>
               ))}
             </ol>
-          ) : <p className="mt-4 text-[11px] text-slate-500">No follow-up questions were generated from the current findings.</p>}
+          ) : (
+            <p className="mt-4 text-[11px] text-slate-500">
+              No follow-up questions were generated from the current findings.
+            </p>
+          )}
         </div>
         <aside className="border-t border-[#dce5e1] pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-          <span className="inline-flex rounded-full border border-[#d7e4df] bg-white px-3 py-1 text-[9px] font-bold uppercase tracking-[.12em] text-[#55736b]">Private · browser-local</span>
-          <p className="mt-3 text-[10px] leading-relaxed text-slate-500">QuoteCheck is a document-reading aid, not legal, financial, construction, or professional inspection advice. Verify important findings against the original signed document.</p>
-          <p className="mt-3 border-t border-[#dce5e1] pt-3 text-[10px] leading-relaxed text-slate-500"><ShieldAlert className="mr-1 inline h-3.5 w-3.5" />AI review is not enabled in this free release. Standard analysis, OCR, and report generation stay on this device.</p>
+          <span className="inline-flex rounded-full border border-[#d7e4df] bg-white px-3 py-1 text-[9px] font-bold uppercase tracking-[.12em] text-[#55736b]">
+            Private · browser-local
+          </span>
+          <p className="mt-3 text-[10px] leading-relaxed text-slate-500">
+            QuoteCheck is a document-reading aid, not legal, financial, construction, or
+            professional inspection advice. Verify important findings against the original signed
+            document.
+          </p>
+          <p className="mt-3 border-t border-[#dce5e1] pt-3 text-[10px] leading-relaxed text-slate-500">
+            <ShieldAlert className="mr-1 inline h-3.5 w-3.5" />
+            AI review is not enabled in this free release. Standard analysis, OCR, and report
+            generation stay on this device.
+          </p>
         </aside>
       </section>
     </section>
