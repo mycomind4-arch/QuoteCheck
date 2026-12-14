@@ -502,11 +502,14 @@ h2 {
 }
 .quote-input-section {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 70px;
   padding-top: 65px;
   padding-bottom: 65px;
   align-items: center;
+}
+.quote-input-section > * {
+  min-width: 0;
 }
 .upload-intro h2 {
   margin-block: 14px;
@@ -891,7 +894,7 @@ h2 {
   margin-top: 10px;
 }
 .report-columns.comparison {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 25px;
 }
 .finding {
@@ -1097,7 +1100,7 @@ h2 {
     display: none;
   }
   .quote-input-section {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 26px;
     padding-block: 42px;
   }

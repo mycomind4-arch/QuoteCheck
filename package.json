@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "postinstall": "node scripts/sync-pdfjs-assets.mjs && node scripts/sync-tesseract-assets.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test"
   },
   "overrides": {
     "rolldown": "1.2.1",
@@ -81,6 +82,7 @@
   "devDependencies": {
     "@eslint/js": "^9.32.0",
     "@lovable.dev/vite-tanstack-config": "2.28.0",
+    "@playwright/test": "^1.66.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.0.0",

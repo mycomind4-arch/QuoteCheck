@@ -9,6 +9,9 @@ import {
   Root,
   Search,
   TextLayer,
+  CurrentZoom,
+  ZoomIn,
+  ZoomOut,
   calculateHighlightRects,
   usePdf,
   usePdfJump,
@@ -190,6 +193,8 @@ export default function LectorPdfViewer({
         key={sourceUrl}
         source={sourceUrl}
         className="flex h-[620px] min-h-[420px] flex-col"
+        isZoomFitWidth
+        zoomOptions={{ minZoom: 0.25, maxZoom: 5 }}
         progressive
         documentOptions={{
           wasmUrl: "/pdfjs/wasm/",
@@ -211,6 +216,28 @@ export default function LectorPdfViewer({
           setFailed(true);
         }}
       >
+        <div className="flex items-center justify-end gap-2 border-b border-border bg-card px-3 py-2">
+          <span className="mr-auto text-[11px] font-medium text-muted-foreground">PDF zoom</span>
+          <ZoomOut
+            type="button"
+            aria-label="Zoom out"
+            className="grid h-8 w-8 place-items-center rounded-md border border-border text-base font-semibold hover:bg-muted"
+          >
+            −
+          </ZoomOut>
+          <CurrentZoom
+            aria-label="PDF zoom percentage"
+            inputMode="numeric"
+            className="h-8 w-12 rounded-md border border-input bg-background text-center text-xs tabular-nums"
+          />
+          <ZoomIn
+            type="button"
+            aria-label="Zoom in"
+            className="grid h-8 w-8 place-items-center rounded-md border border-border text-base font-semibold hover:bg-muted"
+          >
+            +
+          </ZoomIn>
+        </div>
         <Search
           loading={
             <div

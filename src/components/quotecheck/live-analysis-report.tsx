@@ -204,22 +204,22 @@ function LedgerTable({ rows }: { rows: LedgerRow[] }) {
 
   return (
     <div className="overflow-hidden rounded-xl border border-[#e2e8e8] bg-white">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 bg-[#f6f8f8] px-4 py-3 text-[9px] font-extrabold uppercase tracking-[.13em] text-slate-500">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 bg-[#f6f8f8] px-4 py-3 text-[9px] font-extrabold uppercase tracking-[.13em] text-slate-500 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
         <span>Description / source</span>
-        <span>Type</span>
+        <span className="hidden sm:block">Type</span>
         <span className="text-right">Amount</span>
       </div>
       {shown.map((row) => (
         <div
           key={row.evidence.id}
           title={row.reason}
-          className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-t border-[#edf0f0] px-4 py-3 text-[11px]"
+          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-[#edf0f0] px-4 py-3 text-[11px] sm:grid-cols-[minmax(0,1fr)_auto_auto]"
         >
           <span className="min-w-0">
             <span className="block truncate font-semibold text-[#263640]">{row.description}</span>
             <span className="font-mono text-[10px] text-slate-400">Page {row.evidence.page}</span>
           </span>
-          <span className="text-[9px] uppercase tracking-wide text-slate-500">
+          <span className="hidden text-[9px] uppercase tracking-wide text-slate-500 sm:block">
             {row.type.replaceAll("_", " ")}
           </span>
           <span className="whitespace-nowrap text-right font-mono tabular-nums text-[#263640]">

@@ -35,3 +35,7 @@ dist-ssr
 public/pdfjs/
 public/tesseract/
 public/tessdata/
+
+# Playwright output (screenshots, traces, reports).
+test-results/
+playwright-report/
