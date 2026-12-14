@@ -104,7 +104,7 @@ function FindingCard({
   }
 
   return (
-    <article className="overflow-hidden rounded-xl border border-[#e2e8e8] bg-white shadow-[0_5px_18px_rgba(23,33,43,.035)]">
+    <article className="group overflow-hidden rounded-2xl border border-[#d9dfdc] bg-white shadow-[0_12px_32px_rgba(24,39,43,.055)] transition-shadow hover:shadow-[0_16px_38px_rgba(24,39,43,.09)]">
       <button
         type="button"
         className="flex w-full items-start gap-3 p-4 text-left sm:p-5"
@@ -139,7 +139,7 @@ function FindingCard({
       {expanded ? (
         <div className="space-y-4 border-t border-[#edf0f0] px-4 py-4 sm:px-5">
           {finding.quote ? (
-            <blockquote className="border-l-[3px] border-[#d4a14f] bg-[#faf8f2] px-4 py-3 text-[13px] leading-relaxed text-[#394650]">
+            <blockquote className="rounded-r-lg border-l-[3px] border-[#b68d4d] bg-[#f7f4ec] px-4 py-4 text-[13px] leading-[1.75] text-[#394650]">
               <span className="mb-1 block text-[9px] font-extrabold uppercase tracking-[.14em] text-slate-400">
                 Quoted from your document
               </span>
@@ -175,7 +175,7 @@ function FindingCard({
             </p>
           ) : null}
           {finding.ask ? (
-            <div className="flex flex-wrap items-start gap-3 rounded-lg border border-[#e2ebe8] bg-[#f2f7f5] p-3">
+            <div className="flex flex-wrap items-start gap-3 rounded-xl border border-[#d9e5de] bg-[#edf3ee] p-4">
               <div className="min-w-0 flex-1">
                 <span className="mb-1 block text-[9px] font-extrabold uppercase tracking-[.14em] text-[#28776d]">
                   Ask the contractor
@@ -270,7 +270,7 @@ function PriceBreakdown({ analysis }: { analysis: Analysis }) {
 
   return (
     <section
-      className="space-y-4 rounded-xl border border-[#dce7e3] bg-white p-4 sm:p-5"
+      className="space-y-5 rounded-2xl border border-[#d9dfdc] bg-white p-5 shadow-[0_10px_28px_rgba(24,39,43,.045)] sm:p-6"
       aria-label="Price breakdown"
     >
       <div>
@@ -413,18 +413,18 @@ export function LiveAnalysisReport({
 
   return (
     <section
-      className="mx-auto mt-9 max-w-6xl space-y-6 text-[#17212b]"
+      className="mx-auto mt-8 max-w-7xl space-y-8 rounded-[28px] bg-[#f3f1eb] p-3 text-[#17212b] sm:p-6 lg:p-8"
       aria-label={`QuoteCheck report for ${vendor}`}
     >
-      <header className="flex flex-col justify-between gap-4 border-b border-[#dfe6e6] pb-5 sm:flex-row sm:items-end">
+      <header className="relative flex flex-col justify-between gap-5 overflow-hidden rounded-2xl bg-[#142b36] px-5 py-6 text-white shadow-[0_18px_42px_rgba(20,43,54,.16)] sm:flex-row sm:items-end sm:px-8 sm:py-7">
         <div className="min-w-0">
-          <p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#147b78]">
-            Quote investigation · Report
+          <p className="text-[10px] font-extrabold uppercase tracking-[.24em] text-[#d5b879]">
+            INDEPENDENT QUOTE REVIEW / REPORT
           </p>
-          <h2 className="mt-2 break-words font-serif text-3xl tracking-tight text-[#172b36] sm:text-[38px]">
+          <h2 className="mt-3 break-words font-serif text-3xl tracking-tight text-white sm:text-[42px]">
             {analysis.meta.project ?? `${analysis.meta.tradeLabel} estimate`}
           </h2>
-          <p className="mt-2 text-[12px] text-slate-500">
+          <p className="mt-2 text-[12px] tracking-wide text-[#b8c6c8]">
             {vendor}
             {analysis.meta.quoteNumber ? ` · Quote ${analysis.meta.quoteNumber}` : ""}
             {analysis.meta.date ? ` · ${analysis.meta.date}` : ""}
@@ -456,7 +456,7 @@ export function LiveAnalysisReport({
         </div>
       </header>
 
-      <section className="grid gap-6 rounded-2xl border border-[#dce7e3] bg-[linear-gradient(115deg,#f2f7f5,#ffffff_72%)] p-5 shadow-[0_12px_35px_rgba(24,48,55,.045)] sm:grid-cols-[190px_minmax(0,1fr)] sm:items-center sm:p-7">
+      <section className="grid gap-6 overflow-hidden rounded-2xl border border-[#d9e1dc] bg-white p-5 shadow-[0_14px_38px_rgba(24,39,43,.06)] sm:grid-cols-[205px_minmax(0,1fr)] sm:items-center sm:p-8">
         <div className="flex items-center gap-4 sm:flex-col sm:items-center sm:justify-center">
           <ScoreMark value={analysis.score.value} grade={analysis.score.grade} />
           <div className="sm:text-center">
@@ -472,15 +472,15 @@ export function LiveAnalysisReport({
           <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">
             The second opinion
           </p>
-          <h3 className="mt-2 max-w-3xl font-serif text-[23px] leading-tight tracking-tight text-[#1a303b] sm:text-[27px]">
+          <h3 className="mt-2 max-w-3xl font-serif text-[25px] leading-[1.16] tracking-tight text-[#172d38] sm:text-[32px]">
             {analysis.score.verdict}
           </h3>
-          <p className="mt-3 max-w-3xl text-[12px] leading-[1.75] text-[#617078]">
+          <p className="mt-3 max-w-3xl text-[13px] leading-[1.8] text-[#596a70]">
             This report separates document-backed findings from items that need clarification. Open
             each finding to review the source wording, understand why it matters, and copy a
             question for the contractor.
           </p>
-          <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[#dfe9e5] pt-4 sm:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-[#e5e9e5] pt-5 sm:grid-cols-4">
             <div>
               <p className="text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">
                 Quoted total
@@ -532,7 +532,7 @@ export function LiveAnalysisReport({
       ) : null}
 
       <section
-        className="rounded-xl border border-[#dce7e3] bg-white p-4 sm:p-5"
+        className="rounded-2xl border border-[#d9dfdc] bg-white p-5 shadow-[0_10px_28px_rgba(24,39,43,.045)] sm:p-6"
         aria-label="Market price context"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -583,8 +583,8 @@ export function LiveAnalysisReport({
         </section>
       ) : null}
 
-      <section className="space-y-4">
-        <div className="flex items-end justify-between gap-3 border-b border-[#dfe6e6] pb-3">
+      <section className="space-y-5">
+        <div className="flex items-end justify-between gap-3 border-b border-[#cfd7d2] pb-4">
           <div>
             <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">
               Ranked by potential impact
@@ -598,7 +598,7 @@ export function LiveAnalysisReport({
           </span>
         </div>
         {orderedFindings.length ? (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2">
             {orderedFindings.map((finding, index) => (
               <FindingCard
                 key={finding.id}
@@ -671,7 +671,7 @@ export function LiveAnalysisReport({
         </div>
       </section>
 
-      <section className="grid gap-5 rounded-2xl border border-[#dce7e3] bg-[#f2f7f5] p-5 sm:grid-cols-[minmax(0,1fr)_220px] sm:p-6">
+      <section className="grid gap-5 rounded-2xl border border-[#d6dfd9] bg-[#e8eee9] p-5 sm:grid-cols-[minmax(0,1fr)_240px] sm:p-7">
         <div>
           <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">
             Your next move
