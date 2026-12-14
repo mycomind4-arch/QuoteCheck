@@ -145,6 +145,24 @@ function ReportDocument({ analysis }: { analysis: Analysis }) {
     const order = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
     return order[a.severity] - order[b.severity];
   });
+  const chargeRows = analysis.rows.filter(
+    (row) => row.type === "line_item" || row.type === "fee" || row.type === "adjustment",
+  );
+  const categoryTotals = new Map<string, number>();
+  for (const row of chargeRows) {
+    const category = row.category?.trim() || "Uncategorized charges";
+    categoryTotals.set(category, (categoryTotals.get(category) ?? 0) + row.cents);
+  }
+  const categories = [...categoryTotals.entries()]
+    .filter(([, cents]) => cents > 0)
+    .sort((a, b) => b[1] - a[1]);
+  const largestCharges = [...chargeRows]
+    .filter((row) => row.cents > 0)
+    .sort((a, b) => b.cents - a.cents)
+    .slice(0, 5);
+  const printedTotal = analysis.ledger.printedTotalCents;
+  const totalDifference =
+    printedTotal === null ? null : printedTotal - analysis.ledger.calculatedTotalCents;
 
   return (
     <Document
@@ -229,6 +247,50 @@ function ReportDocument({ analysis }: { analysis: Analysis }) {
             is complete or correct.
           </Text>
         )}
+
+        <Text style={styles.sectionTitle}>Price breakdown</Text>
+        <Text style={styles.muted}>
+          Category totals and largest charges are calculated from amounts printed in the quote. They
+          do not assess whether market pricing is fair.
+        </Text>
+        <View
+          style={{
+            marginTop: 7,
+            marginBottom: 7,
+            padding: 9,
+            borderWidth: 1,
+            borderColor: "#e5e7eb",
+            borderRadius: 5,
+          }}
+        >
+          <Text style={{ marginBottom: 5, fontSize: 8, fontFamily: "Helvetica-Bold" }}>
+            Printed total: {printedTotal === null ? "Not stated" : money(printedTotal)} · Calculated
+            total: {money(analysis.ledger.calculatedTotalCents)}
+          </Text>
+          <Text style={styles.muted}>
+            Difference:{" "}
+            {totalDifference === null
+              ? "Not available"
+              : `${totalDifference > 0 ? "+" : totalDifference < 0 ? "−" : ""}${money(Math.abs(totalDifference))}`}
+          </Text>
+        </View>
+        {categories.map(([label, cents]) => (
+          <View key={label} style={styles.ledgerRow} wrap={false}>
+            <Text style={styles.desc}>{label}</Text>
+            <Text style={styles.amount}>{money(cents)}</Text>
+          </View>
+        ))}
+        {largestCharges.length ? (
+          <View style={{ marginTop: 8 }}>
+            <Text style={styles.eyebrow}>Largest individual charges</Text>
+            {largestCharges.map((row) => (
+              <View key={row.evidence.id} style={styles.ledgerRow} wrap={false}>
+                <Text style={styles.desc}>{row.description}</Text>
+                <Text style={styles.amount}>{money(row.cents)}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
 
         <Text style={styles.sectionTitle}>Line-item ledger</Text>
         <Text style={styles.muted}>

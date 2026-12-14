@@ -241,6 +241,130 @@ function LedgerTable({ rows }: { rows: LedgerRow[] }) {
   );
 }
 
+function PriceBreakdown({ analysis }: { analysis: Analysis }) {
+  const chargeRows = analysis.rows.filter(
+    (row) => row.type === "line_item" || row.type === "fee" || row.type === "adjustment",
+  );
+  const categoryTotals = new Map<string, number>();
+  for (const row of chargeRows) {
+    const category = row.category?.trim() || "Uncategorized charges";
+    categoryTotals.set(category, (categoryTotals.get(category) ?? 0) + row.cents);
+  }
+  const categories = [...categoryTotals.entries()]
+    .filter(([, cents]) => cents > 0)
+    .map(([label, cents]) => ({ label, cents }))
+    .sort((a, b) => b.cents - a.cents);
+  const categoryTotal = categories.reduce((sum, item) => sum + item.cents, 0);
+  const largest = [...chargeRows]
+    .filter((row) => row.cents > 0)
+    .sort((a, b) => b.cents - a.cents)
+    .slice(0, 5);
+  const printed = analysis.ledger.printedTotalCents;
+  const delta = printed === null ? null : printed - analysis.ledger.calculatedTotalCents;
+  const signed =
+    delta === null
+      ? "—"
+      : delta === 0
+        ? money(0)
+        : `${delta > 0 ? "+" : "−"}${money(Math.abs(delta))}`;
+
+  return (
+    <section
+      className="space-y-4 rounded-xl border border-[#dce7e3] bg-white p-4 sm:p-5"
+      aria-label="Price breakdown"
+    >
+      <div>
+        <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">
+          Price insights
+        </p>
+        <h3 className="mt-1 font-serif text-[25px] text-[#1a303b]">Where the quoted money goes</h3>
+        <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+          This is a breakdown of amounts printed in the quote, not an assessment of whether market
+          pricing is fair.
+        </p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[
+          { label: "Printed total", value: printed === null ? "Not stated" : money(printed) },
+          { label: "Calculated total", value: money(analysis.ledger.calculatedTotalCents) },
+          { label: "Difference", value: signed },
+        ].map((item) => (
+          <div
+            key={item.label}
+            className="rounded-lg border border-[#e4ebea] bg-[#f8faf9] px-3.5 py-3"
+          >
+            <p className="text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">
+              {item.label}
+            </p>
+            <p className="mt-1 font-mono text-[17px] font-semibold tabular-nums text-[#263640]">
+              {item.value}
+            </p>
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div>
+          <h4 className="mb-3 text-[11px] font-extrabold uppercase tracking-[.13em] text-slate-500">
+            Charges by category
+          </h4>
+          {categories.length ? (
+            <ul className="space-y-3">
+              {categories.map((item) => {
+                const share = categoryTotal ? (item.cents / categoryTotal) * 100 : 0;
+                return (
+                  <li key={item.label}>
+                    <div className="flex items-baseline justify-between gap-3 text-[12px]">
+                      <span className="min-w-0 truncate text-[#34464c]">{item.label}</span>
+                      <span className="shrink-0 font-mono tabular-nums text-[#263640]">
+                        {money(item.cents)}{" "}
+                        <span className="text-[10px] text-slate-400">{Math.round(share)}%</span>
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#edf2f0]">
+                      <div
+                        className="h-full rounded-full bg-[#147b78]"
+                        style={{ width: `${Math.max(2, share)}%` }}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="text-[12px] text-slate-500">
+              No itemized charges were detected, so there is no category breakdown.
+            </p>
+          )}
+        </div>
+        <div>
+          <h4 className="mb-3 text-[11px] font-extrabold uppercase tracking-[.13em] text-slate-500">
+            Largest individual charges
+          </h4>
+          {largest.length ? (
+            <ul className="divide-y divide-[#edf0f0]">
+              {largest.map((row) => (
+                <li
+                  key={row.evidence.id}
+                  className="flex items-baseline justify-between gap-3 py-2 text-[12px]"
+                >
+                  <span className="min-w-0 truncate text-[#596771]">{row.description}</span>
+                  <span className="shrink-0 font-mono tabular-nums text-[#263640]">
+                    {money(row.cents)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[12px] text-slate-500">
+              No individual charges were available to rank.
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function LiveAnalysisReport({
   analysis,
   sourceFile,
@@ -494,6 +618,8 @@ export function LiveAnalysisReport({
           </div>
         )}
       </section>
+
+      <PriceBreakdown analysis={analysis} />
 
       <section className="space-y-4">
         <div className="border-b border-[#dfe6e6] pb-3">

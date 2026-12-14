@@ -22,6 +22,8 @@ describe("QuoteInput", () => {
       await screen.findByRole("region", { name: /QuoteCheck report for/i }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("$17,550.19").length).toBeGreaterThan(0);
+    expect(screen.getByRole("region", { name: "Price breakdown" })).toBeInTheDocument();
+    expect(screen.getByText("Largest individual charges")).toBeInTheDocument();
     expect(screen.getByText(/AI review is not enabled in this free release/i)).toBeInTheDocument();
     expect(fetchSpy).not.toHaveBeenCalled();
   });

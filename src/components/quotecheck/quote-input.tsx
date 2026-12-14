@@ -239,18 +239,74 @@ export function QuoteInput() {
                   )}
                 </p>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Trust score:{" "}
+                  Quote clarity score:{" "}
                   <strong className="text-foreground">
                     {bid.score}/100 ({bid.grade})
                   </strong>
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {bid.exclusions} exclusions · {bid.gaps} scope gaps · {bid.critical} critical
-                  flags
+                  {bid.exclusions} explicit exclusions · {bid.gaps} scope questions · {bid.critical}{" "}
+                  critical flags
                 </p>
               </div>
             ))}
           </div>
+          {comparison.sameTrade && comparison.rows.length > 0 ? (
+            <div className="mt-6 overflow-x-auto rounded-xl border border-border bg-background">
+              <div className="border-b border-border px-4 py-3">
+                <h3 className="text-sm font-semibold">Where the quotes differ</h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Explicit exclusions and topics not found in a quote are shown separately. “Not
+                  flagged” does not confirm that work is included.
+                </p>
+              </div>
+              <table className="w-full min-w-[620px] text-left text-xs">
+                <thead>
+                  <tr className="border-b border-border bg-muted/50">
+                    <th className="px-4 py-3 font-semibold">Scope topic</th>
+                    {comparison.bids.map((bid) => (
+                      <th key={bid.index} className="px-4 py-3 font-semibold">
+                        {bid.name}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparison.rows.map((row) => (
+                    <tr key={row.key} className="border-b border-border last:border-0">
+                      <th scope="row" className="max-w-[220px] px-4 py-3 align-top font-medium">
+                        {row.label}
+                      </th>
+                      {row.cells.map((cell, index) => (
+                        <td
+                          key={`${row.key}-${index}`}
+                          className="max-w-[280px] px-4 py-3 align-top"
+                        >
+                          {cell.state === "excluded" ? (
+                            <span className="font-semibold text-destructive">
+                              Explicitly excluded
+                            </span>
+                          ) : cell.state === "missing" ? (
+                            <span className="font-semibold text-amber-700">Not mentioned</span>
+                          ) : (
+                            <span className="text-muted-foreground">
+                              Not flagged — verify in quote
+                            </span>
+                          )}
+                          {cell.finding?.quote ? (
+                            <p className="mt-1 line-clamp-3 text-muted-foreground">
+                              “{cell.finding.quote}”
+                              {cell.finding.page ? ` · p.${cell.finding.page}` : ""}
+                            </p>
+                          ) : null}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
