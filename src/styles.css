@@ -101,6 +101,19 @@
   margin-inline: auto;
   padding-inline: 32px;
 }
+
+.report-viewport-width {
+  grid-column: 1 / -1;
+  width: calc(100vw - 24px);
+  max-width: 1440px;
+  margin-left: max(calc((100% - 100vw) / 2 + 12px), calc((100% - 1440px) / 2));
+}
+@media (min-width: 640px) {
+  .report-viewport-width {
+    width: calc(100vw - 48px);
+    margin-left: max(calc((100% - 100vw) / 2 + 24px), calc((100% - 1440px) / 2));
+  }
+}
 .eyebrow {
   font-family: var(--font-mono);
   font-size: 10px;

@@ -413,7 +413,7 @@ export function LiveAnalysisReport({
 
   return (
     <section
-      className="mx-auto mt-8 max-w-7xl space-y-8 rounded-[28px] bg-[#f3f1eb] p-3 text-[#17212b] sm:p-6 lg:p-8"
+      className="mt-8 w-full space-y-8 rounded-[28px] bg-[#f3f1eb] p-3 text-[#17212b] sm:p-6 lg:p-8"
       aria-label={`QuoteCheck report for ${vendor}`}
     >
       <header className="relative flex flex-col justify-between gap-5 overflow-hidden rounded-2xl bg-[#142b36] px-5 py-6 text-white shadow-[0_18px_42px_rgba(20,43,54,.16)] sm:flex-row sm:items-end sm:px-8 sm:py-7">

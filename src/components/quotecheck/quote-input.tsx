@@ -311,7 +311,7 @@ export function QuoteInput() {
       ) : null}
 
       {analyses.map((analysis, index) => (
-        <div className="w-full" key={`${analysis.fileName}-${index}`}>
+        <div className="report-viewport-width w-full" key={`${analysis.fileName}-${index}`}>
           {analyses.length > 1 ? (
             <p className="mt-8 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               Quote {index + 1} of {analyses.length}

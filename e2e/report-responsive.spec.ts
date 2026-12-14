@@ -50,6 +50,9 @@ test("home page and full report workflow remain usable across device widths", as
       report:
         document.querySelector('[aria-label^="QuoteCheck report for"]')?.getBoundingClientRect()
           .width ?? 0,
+      reportLeft:
+        document.querySelector('[aria-label^="QuoteCheck report for"]')?.getBoundingClientRect()
+          .left ?? 0,
       reportRight:
         document.querySelector('[aria-label^="QuoteCheck report for"]')?.getBoundingClientRect()
           .right ?? 0,
@@ -58,9 +61,18 @@ test("home page and full report workflow remain usable across device widths", as
       dimensions.document,
       `document overflows at ${width}px: ${JSON.stringify(dimensions)}`,
     ).toBeLessThanOrEqual(dimensions.viewport + 1);
+    expect(
+      dimensions.reportLeft,
+      `report is clipped on the left at ${width}px`,
+    ).toBeGreaterThanOrEqual(-1);
     expect(dimensions.reportRight, `report exceeds viewport at ${width}px`).toBeLessThanOrEqual(
       dimensions.viewport + 1,
     );
+    const expectedLeft = Math.max(width < 640 ? 12 : 24, (width - 1440) / 2);
+    expect(
+      Math.abs(dimensions.reportLeft - expectedLeft),
+      `report is not centered at ${width}px: ${JSON.stringify(dimensions)}`,
+    ).toBeLessThanOrEqual(1);
     expect(dimensions.report).toBeGreaterThan(0);
 
     if ([320, 390, 768, 1440].includes(width)) {
