@@ -160,6 +160,20 @@ function FindingCard({
             <strong className="mr-1 text-[#263640]">Why it matters.</strong>
             {finding.why}
           </p>
+          {finding.kind === "scope_gap" ? (
+            <p className="rounded-md border border-sky-100 bg-sky-50 px-3 py-2 text-[11px] leading-relaxed text-sky-950">
+              <strong>What this does—and does not—mean:</strong> this topic was not found in the
+              text QuoteCheck read. It is not proof the work is excluded; it may appear in an
+              attachment, another page, or a separate agreement. Ask the contractor to point to it
+              in writing.
+            </p>
+          ) : null}
+          {finding.kind === "math" ? (
+            <p className="text-[11px] leading-relaxed text-slate-500">
+              This is an arithmetic or document-reconciliation check. It does not tell you whether
+              the underlying price is high, low, or typical for your area.
+            </p>
+          ) : null}
           {finding.ask ? (
             <div className="flex flex-wrap items-start gap-3 rounded-lg border border-[#e2ebe8] bg-[#f2f7f5] p-3">
               <div className="min-w-0 flex-1">
@@ -392,6 +406,32 @@ export function LiveAnalysisReport({
           ))}
         </div>
       ) : null}
+
+      <section
+        className="rounded-xl border border-[#dce7e3] bg-white p-4 sm:p-5"
+        aria-label="Market price context"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">
+              Market-price context
+            </p>
+            <h3 className="mt-1 font-serif text-xl text-[#1a303b]">
+              Price reasonableness not yet assessed
+            </h3>
+          </div>
+          <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wide text-amber-800">
+            No verified local benchmark
+          </span>
+        </div>
+        <p className="mt-2 max-w-4xl text-[12px] leading-[1.7] text-[#596771]">
+          QuoteCheck can check arithmetic, quantities, and stated unit prices. It does not yet have
+          a verified, current benchmark matched to this project's location, trade, exact materials,
+          unit, and scope. We will not guess whether this price is fair or inflated. A valid
+          comparison needs comparable local jobs, a disclosed source, sample size, and collection
+          date.
+        </p>
+      </section>
 
       {pdfOpen && sourceFile ? (
         <section className="space-y-3 rounded-xl border border-[#e2e8e8] bg-white p-4 sm:p-5">

@@ -452,6 +452,60 @@ export const TRADE_SCOPE: Record<TradeKey, ScopeExpectation[]> = {
       ask: "Are electrical and plumbing included, and by whom?",
       severity: "medium",
     },
+    {
+      key: "plans_dimensions",
+      label: "Plans, dimensions & measurable scope",
+      addressed:
+        /\b(plans?|drawings?|dimensions?|square\s+feet|linear\s+feet|layout|elevations?)\b/i,
+      why: "A remodel described only as a room name or broad allowance is difficult to price, compare, or enforce. Drawings and quantities help define exactly what is being built.",
+      ask: "Can you attach the final plans, dimensions, finish schedule, and quantities that this price covers?",
+      severity: "high",
+    },
+    {
+      key: "wet_area_waterproofing",
+      label: "Bathroom waterproofing & water testing",
+      addressed:
+        /\b(waterproof(ing|ed)?|shower\s+pan|pan\s+liner|membrane|flood\s+test|water\s+test|kerdi|redgard|hot\s+mop)\b/i,
+      why: "A finished shower can look correct while hidden waterproofing is incomplete. The quote should identify the system and who is responsible for testing it.",
+      ask: "For any shower or wet area, which waterproofing system is included, and is a pan or flood test documented before tile is installed?",
+      severity: "high",
+    },
+    {
+      key: "cabinet_spec",
+      label: "Cabinet construction, finish & hardware",
+      addressed:
+        /\b(cabinet(s|ry)?|box\s+construction|plywood|particleboard|hinges?|drawer\s+slides?|soft[\s-]?close|finish\s+schedule)\b/i,
+      why: "Cabinet prices vary substantially by box material, door construction, finish, hardware, and installation. A generic cabinet allowance does not define the product being supplied.",
+      ask: "Please specify cabinet manufacturer or construction, box and door materials, finish, hardware, quantity, and installation inclusions.",
+      severity: "medium",
+    },
+    {
+      key: "countertop_spec",
+      label: "Countertop material, thickness & fabrication",
+      addressed:
+        /\b(countertops?|quartz|granite|solid\s+surface|laminate|thickness|edge\s+profile|backsplash|sink\s+cutout)\b/i,
+      why: "Material grade, thickness, edge profile, seams, cutouts, and backsplash treatment change both the finished result and price.",
+      ask: "What countertop material, thickness, edge, cutouts, seams, backsplash, and square footage are included?",
+      severity: "medium",
+    },
+    {
+      key: "dust_protection",
+      label: "Occupied-home protection & dust control",
+      addressed:
+        /\b(dust\s+(containment|barrier|control)|negative\s+air|floor\s+protection|zip\s+wall|containment|protect(ion)?\s+of\s+(furniture|floor|home))\b/i,
+      why: "Demolition and remodeling can spread dust and damage occupied areas. Cleanup alone does not explain how the home is protected during work.",
+      ask: "What dust barriers, floor protection, ventilation, daily cleanup, and protection of occupied rooms are included?",
+      severity: "medium",
+    },
+    {
+      key: "appliance_specs",
+      label: "Appliance models & installation responsibility",
+      addressed:
+        /\b(appliance(s)?|range|refrigerator|dishwasher|microwave|hood|model\s+(number|no\.?|#)|owner[- ]supplied)\b/i,
+      why: "Appliances may be excluded, owner-supplied, or included only as a low allowance. Delivery, hookup, trim kits, and disposal can also be separate.",
+      ask: "List each appliance model or allowance and confirm delivery, installation, hookups, trim kits, and old-appliance removal.",
+      severity: "low",
+    },
   ],
   windows: [
     {

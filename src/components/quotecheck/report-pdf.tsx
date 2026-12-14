@@ -202,6 +202,24 @@ function ReportDocument({ analysis }: { analysis: Analysis }) {
           </View>
         ) : null}
 
+        <View
+          style={{
+            padding: 10,
+            borderWidth: 1,
+            borderColor: "#d9e2e6",
+            borderRadius: 6,
+            marginBottom: 10,
+          }}
+        >
+          <Text style={styles.eyebrow}>Market-price context · Not assessed</Text>
+          <Text style={{ marginTop: 5, lineHeight: 1.45 }}>
+            QuoteCheck checked document arithmetic and stated quantities. It does not currently have
+            a verified local benchmark matched to this project's trade, location, unit, materials,
+            and scope. This report makes no claim that the quoted price is fair, inflated, or
+            typical.
+          </Text>
+        </View>
+
         <Text style={styles.sectionTitle}>Investigation findings</Text>
         {findings.length ? (
           findings.map((finding) => <FindingBlock key={finding.id} finding={finding} />)

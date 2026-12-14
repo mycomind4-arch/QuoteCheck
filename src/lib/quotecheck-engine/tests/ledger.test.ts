@@ -214,7 +214,7 @@ describe("comparison", () => {
     expect(c.lowestStickerIdx).toBe(0);
     expect(c.trapIdx).toBe(0);
     expect(c.bestValueIdx).toBe(1);
-    expect(c.headline).toMatch(/not the best value/);
+    expect(c.headline).toMatch(/leaves more scope questions unanswered/);
     expect(c.rows.length).toBeGreaterThan(2);
   });
 });
@@ -365,5 +365,31 @@ describe("document-integrity regression checks", () => {
       { page: 1, ocr: false, lines: californiaRoofQuote },
     ]);
     expect(a.warnings.some((w) => w.includes("not independently verified"))).toBe(true);
+  });
+});
+
+describe("cross-trade comparison guard", () => {
+  it("does not rank unrelated trades as best value", () => {
+    const roof = analyzePages("Roof.pdf", [
+      {
+        page: 1,
+        ocr: false,
+        lines: ["Roofing", "Roof replacement", "Roof work $5,000", "Total $5,000"],
+      },
+    ]);
+    const hvac = analyzePages("HVAC.pdf", [
+      {
+        page: 1,
+        ocr: false,
+        lines: ["HVAC", "Furnace replacement", "Furnace $5,000", "Total $5,000"],
+      },
+    ]);
+    const comparison = compareQuotes([roof, hvac]);
+    expect(comparison.sameTrade).toBe(false);
+    expect(comparison.lowestStickerIdx).toBe(-1);
+    expect(comparison.bestValueIdx).toBe(-1);
+    expect(comparison.trapIdx).toBe(-1);
+    expect(comparison.headline).toMatch(/different trades/);
+    expect(comparison.insights.join(" ")).not.toMatch(/best value|strongest quote/);
   });
 });

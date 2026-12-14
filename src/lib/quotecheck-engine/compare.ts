@@ -26,6 +26,8 @@ export interface BidSummary {
 
 export interface Comparison {
   bids: BidSummary[];
+  /** False when the uploaded quotes cover different trades and must not be ranked. */
+  sameTrade: boolean;
   rows: CompareRow[];
   /** Plain-English headline insight. */
   headline: string;
@@ -52,6 +54,23 @@ export function compareQuotes(analyses: Analysis[]): Comparison {
     exclusions: a.findings.filter((f) => f.kind === "exclusion").length,
     gaps: a.findings.filter((f) => f.kind === "scope_gap").length,
   }));
+
+  const trades = new Set(analyses.map((analysis) => analysis.meta.trade));
+  if (trades.size > 1) {
+    const labels = [...new Set(analyses.map((analysis) => analysis.meta.tradeLabel))];
+    return {
+      bids,
+      sameTrade: false,
+      rows: [],
+      headline: `These quotes cover different trades (${labels.join(", ")}). They cannot be meaningfully ranked against one another.`,
+      lowestStickerIdx: -1,
+      bestValueIdx: -1,
+      trapIdx: -1,
+      insights: [
+        "Upload quotes for the same type of work before comparing totals or scope coverage.",
+      ],
+    };
+  }
 
   // Union of scope topics (gap titles) and exclusion titles across all bids.
   const topics = new Map<string, string>(); // key -> label
@@ -116,12 +135,12 @@ export function compareQuotes(analyses: Analysis[]): Comparison {
     if (othersCover.length >= 2 || low.score + 12 < Math.max(...others.map((o) => o.score))) {
       trapIdx = lowestStickerIdx;
       insights.push(
-        `${low.name} has the lowest price, but it says nothing about ${othersCover.length} item${othersCover.length === 1 ? "" : "s"} the other bids address (${othersCover
+        `${low.name} has the lowest listed total, but its document does not mention ${othersCover.length} item${othersCover.length === 1 ? "" : "s"} that another bid addresses (${othersCover
           .slice(0, 3)
           .map((r) => r.label.toLowerCase())
           .join(
             ", ",
-          )}${othersCover.length > 3 ? ", …" : ""}). The apparent savings may disappear once those are added.`,
+          )}${othersCover.length > 3 ? ", …" : ""}). This is a scope-comparison warning, not proof of extra cost; get the scope clarified before comparing totals.`,
       );
     }
     if (low.critical > 0)
@@ -134,7 +153,7 @@ export function compareQuotes(analyses: Analysis[]): Comparison {
     const hi = Math.max(...bids.map((b) => b.totalCents));
     if (hi > 0 && spread / hi > 0.35)
       insights.push(
-        "Prices differ by more than 35%. Wide gaps usually mean the quotes are not describing the same job.",
+        "Listed totals differ by more than 35%. Confirm that quantities, materials, exclusions, access, and finish levels match before interpreting the price gap.",
       );
   }
 
@@ -142,10 +161,19 @@ export function compareQuotes(analyses: Analysis[]): Comparison {
     bids.length < 2
       ? "Add a second quote to compare."
       : trapIdx >= 0
-        ? `The cheapest bid (${bids[trapIdx].name}) is not the best value.`
+        ? `The lowest-priced quote (${bids[trapIdx].name}) leaves more scope questions unanswered.`
         : bestValueIdx === lowestStickerIdx
-          ? `${bids[bestValueIdx].name} is both the lowest price and the strongest quote.`
-          : `${bids[bestValueIdx].name} is the strongest quote, though not the cheapest.`;
+          ? `${bids[bestValueIdx].name} has the clearest documented scope and the lowest listed total.`
+          : `${bids[bestValueIdx].name} has the strongest documented scope, though it is not the lowest-priced.`;
 
-  return { bids, rows, headline, lowestStickerIdx, bestValueIdx, trapIdx, insights };
+  return {
+    bids,
+    sameTrade: true,
+    rows,
+    headline,
+    lowestStickerIdx,
+    bestValueIdx,
+    trapIdx,
+    insights,
+  };
 }
