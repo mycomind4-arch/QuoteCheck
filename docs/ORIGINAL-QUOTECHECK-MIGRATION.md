@@ -1,12 +1,12 @@
 # Original QuoteCheck migration record
 
-Target: QuoteCheck 2 (mycomind4-arch/Quotecheck-2)
-Source: Original QuoteCheck (mycomind4-arch/QuoteCheck)
-Working branch: main, based on d6301fa (local changes not yet committed or pushed)
+Target: QuoteCheck (mycomind4-arch/QuoteCheck)
+Source: Original QuoteCheck (mycomind4-arch/QuoteCheck-legacy; archived)
+Migration commits: 7e0b53f (feature migration), 89dbac6 (canonical QuoteCheck name and Worker)
 
 ## Decision
 
-QuoteCheck 2 is the successor application. The original is no longer the active development target. Do not delete or archive the source repository until these changes are committed and pushed to QuoteCheck 2 main, deployed, and the release gates below have passed.
+QuoteCheck is the successor application. The original is no longer the active development target. Its GitHub repository was renamed QuoteCheck-legacy and archived to preserve history; the redundant local original clone was removed after confirming it had no unique commits. The successor repository and Cloudflare Worker now use the canonical QuoteCheck name.
 
 ## Recovered and incorporated
 

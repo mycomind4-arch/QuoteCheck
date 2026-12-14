@@ -65,7 +65,7 @@ async function syncFile(relativePath, expectedHash) {
     // Missing file: fetch the pinned asset below.
   }
 
-  const url = `https://raw.githubusercontent.com/mycomind4-arch/QuoteCheck/${sourceCommit}/${relativePath}`;
+  const url = `https://raw.githubusercontent.com/mycomind4-arch/QuoteCheck-legacy/${sourceCommit}/${relativePath}`;
   const response = await fetch(url, { signal: AbortSignal.timeout(120_000) });
   if (!response.ok) {
     throw new Error(`Could not fetch ${relativePath}: HTTP ${response.status}`);
