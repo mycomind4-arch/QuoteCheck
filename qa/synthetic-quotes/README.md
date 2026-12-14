@@ -1,6 +1,6 @@
 # QuoteCheck synthetic QA pack
 
-Ten entirely fictional contractor quote PDFs, generated solely for testing QuoteCheck 2. They do not describe real contractors, customers, properties, or transactions.
+Ten entirely fictional contractor quote PDFs, generated solely for testing QuoteCheck. They do not describe real contractors, customers, properties, or transactions.
 
 | File | Intended QA scenario |
 |---|---|

@@ -1,6 +1,6 @@
 # Third-party notices
 
-QuoteCheck 2 incorporates or depends on the following open-source projects. Their licenses remain with the respective projects.
+QuoteCheck incorporates or depends on the following open-source projects. Their licenses remain with the respective projects.
 
 ## Lector
 

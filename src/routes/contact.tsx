@@ -27,7 +27,7 @@ function ContactPage() {
         <p>
           <a
             className="btn-primary inline-flex"
-            href="https://github.com/mycomind4-arch/Quotecheck-2/issues"
+            href="https://github.com/mycomind4-arch/QuoteCheck/issues"
             target="_blank"
             rel="noreferrer"
           >

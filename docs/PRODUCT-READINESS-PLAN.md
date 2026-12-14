@@ -1,4 +1,4 @@
-# QuoteCheck 2 — product readiness plan
+# QuoteCheck — product readiness plan
 
 ## Product promise
 

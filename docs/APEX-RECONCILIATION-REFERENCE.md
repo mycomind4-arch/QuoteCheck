@@ -26,7 +26,7 @@ The original app once showed confirmed line items of $32,425.30 against a contra
 
 ## Required financial model
 
-QuoteCheck 2 must keep financial rows typed:
+QuoteCheck must keep financial rows typed:
 
 - charge rows: line item, fee, adjustment
 - reductions: discount and credit
@@ -36,8 +36,8 @@ QuoteCheck 2 must keep financial rows typed:
 
 Subtotals and totals are reconciliation checkpoints, never additional charges. Deposits and payment schedule entries are not new project costs. Use integer cents, preserve page/source evidence, and report each reconciliation separately.
 
-## Current QuoteCheck 2 regression coverage
+## Current QuoteCheck regression coverage
 
-The QuoteCheck 2 ledger suite contains the recorded Apex values and checks the one-cent payment schedule difference. The restored live-Apex regression suite also checks that a $2,000,000 general-liability policy limit is not classified as a deposit and that a 40% materials-delivery/job-start milestone is treated as a payment.
+The QuoteCheck ledger suite contains the recorded Apex values and checks the one-cent payment schedule difference. The restored live-Apex regression suite also checks that a $2,000,000 general-liability policy limit is not classified as a deposit and that a 40% materials-delivery/job-start milestone is treated as a payment.
 
 Remaining limitation: rerun extraction against the original PDF if that source document is recovered. Do not claim a fresh PDF extraction based solely on this recorded fixture.

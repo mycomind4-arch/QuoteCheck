@@ -1,6 +1,6 @@
-# Deploying QuoteCheck 2 to Cloudflare Workers
+# Deploying QuoteCheck to Cloudflare Workers
 
-QuoteCheck 2 uses TanStack Start with Nitro's Cloudflare Workers module preset. The free release has no Workers AI binding, paid API dependency, or metered AI endpoint enabled.
+QuoteCheck uses TanStack Start with Nitro's Cloudflare Workers module preset. The free release has no Workers AI binding, paid API dependency, or metered AI endpoint enabled.
 
 ## Build and deploy
 
@@ -15,7 +15,7 @@ npx wrangler login
 npx nitro deploy --prebuilt
 ```
 
-The build creates the Worker bundle and generated Wrangler configuration under `.output/server`. PDF.js runtime assets are copied from the installed PDF.js package, while the Tesseract worker/WASM/language data are downloaded from a pinned original QuoteCheck commit and checksum-verified during `postinstall`. Both sets are self-hosted from the public asset bundle at runtime.
+The build creates the Worker bundle and generated Wrangler configuration under `.output/server`. PDF.js runtime assets are copied from the installed PDF.js package, while the Tesseract worker/WASM/language data are downloaded from a pinned original QuoteCheck commit and checksum-verified during `postinstall`. Both sets are self-hosted from the public asset bundle at runtime. The production Worker is `https://quotecheck.mycomind4.workers.dev`.
 
 ## Free-release service boundary
 
@@ -30,7 +30,7 @@ npm run dev
 
 The local preview uses Nitro and Wrangler against the generated Cloudflare Worker bundle. No remote AI binding is attached.
 
-During a fresh install, Tesseract files are fetched from `https://raw.githubusercontent.com/mycomind4-arch/QuoteCheck/49174537f4d02c7b23f4e07a4f865413a026b902/` and verified against pinned SHA-256 checksums before being written to `public/`. PDF.js assets are copied from the installed `pdfjs-dist` package.
+During a fresh install, Tesseract files are fetched from `https://raw.githubusercontent.com/mycomind4-arch/QuoteCheck-legacy/49174537f4d02c7b23f4e07a4f865413a026b902/` and verified against pinned SHA-256 checksums before being written to `public/`. PDF.js assets are copied from the installed `pdfjs-dist` package.
 
 ## Privacy notes
 

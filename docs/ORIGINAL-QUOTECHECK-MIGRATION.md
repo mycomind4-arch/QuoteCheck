@@ -44,7 +44,10 @@ The original repository included a selected MIT-licensed BidReader reference sna
 - Browser report-rendering test passed and confirms the new Price Insights section renders.
 - PDF export test passed and produced a non-empty report after the new breakdown was added.
 - Exclusion-aware same-trade comparison and cross-trade comparison guard tests passed.
-- Changes remain local and uncommitted on main. GitHub CI, manual visual review, deployment, and deployed smoke test have not yet been run.
+- Migration and canonical-name commits were pushed to the renamed QuoteCheck repository.
+- GitHub CI passed after the pinned OCR asset source URL was updated to the archived QuoteCheck-legacy repository.
+- The canonical Worker was deployed as `quotecheck`; the production URL returned HTTP 200 and the expected QuoteCheck page title.
+- Manual visual review of the live report and downloadable PDF remains outstanding.
 
 ## Retirement checklist
 
@@ -55,7 +58,7 @@ The original repository included a selected MIT-licensed BidReader reference sna
 - [x] Verify cross-trade quotes are not ranked in engine tests.
 - [ ] Manually review the live report and downloadable PDF visually.
 - [ ] Commit and push the verified changes to QuoteCheck 2 main.
-- [ ] Wait for GitHub CI to pass.
+- [x] Wait for GitHub CI to pass.
 - [ ] Deploy QuoteCheck 2 and smoke-test the deployed build.
-- [ ] Preserve an immutable source backup/tag of the original repository.
+- [x] Preserve the original repository as archived QuoteCheck-legacy.
 - [ ] Only then archive the original repository and remove the redundant local working copy.

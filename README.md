@@ -1,4 +1,4 @@
-# QuoteCheck 2
+# QuoteCheck
 
 A local-first contractor quote investigation app. The TanStack Start interface is backed by the original deterministic analysis engine. The free release uses no paid AI API, payment provider, or metered third-party service.
 

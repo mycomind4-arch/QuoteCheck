@@ -1,8 +1,8 @@
-# QuoteCheck 2 project guidance
+# QuoteCheck project guidance
 
 ## Product and architecture
 
-- QuoteCheck 2 is the new TanStack Start frontend for the existing QuoteCheck product.
+- QuoteCheck is the new TanStack Start frontend for the existing QuoteCheck product.
 - Reuse `src/lib/quotecheck-engine/` as the authoritative deterministic analysis engine. Do not replace it with AI-generated totals or simulated sample reports.
 - Standard PDF extraction, OCR, analysis, report viewing, and report export run in the browser. Do not upload original PDFs for normal analysis.
 - The free release does not expose AI review or call paid AI services. Do not add a metered AI binding or send quote text to a third-party service without explicit approval.

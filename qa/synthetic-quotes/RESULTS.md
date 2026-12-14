@@ -1,4 +1,4 @@
-# QuoteCheck 2 synthetic QA results
+# QuoteCheck synthetic QA results
 
 Run date: 2026-12-12 (local)
 
