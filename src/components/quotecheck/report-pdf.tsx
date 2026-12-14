@@ -60,6 +60,7 @@ const styles = StyleSheet.create({
     marginBottom: 7,
     lineHeight: 1.4,
   },
+  flaggedQuote: { color: "#b91c1c", fontFamily: "Helvetica-Bold", textDecoration: "underline" },
   question: { marginTop: 5, color: "#334155", lineHeight: 1.4 },
   ledgerHeader: { flexDirection: "row", backgroundColor: "#f1f5f9", padding: 7, marginTop: 5 },
   ledgerRow: {
@@ -119,7 +120,11 @@ function FindingBlock({ finding }: { finding: Finding }) {
         {finding.severity} · {finding.kind.replaceAll("_", " ")}
         {finding.page ? ` · page ${finding.page}` : ""}
       </Text>
-      {finding.quote ? <Text style={styles.quote}>“{finding.quote}”</Text> : null}
+      {finding.quote ? (
+        <Text style={styles.quote}>
+          “<Text style={styles.flaggedQuote}>{finding.quote}</Text>”
+        </Text>
+      ) : null}
       <Text style={{ lineHeight: 1.4 }}>{finding.why}</Text>
       {finding.ask ? <Text style={styles.question}>Question to ask: {finding.ask}</Text> : null}
     </View>
@@ -185,7 +190,7 @@ function ReportDocument({ analysis }: { analysis: Analysis }) {
         <View style={styles.summary}>
           <Text style={styles.eyebrow}>QuoteCheck trust score</Text>
           <Text
-            style={{ fontSize: 30, fontFamily: "Helvetica-Bold", marginTop: 5, color: "#172f3a" }}
+            style={{ fontSize: 42, fontFamily: "Helvetica-Bold", marginTop: 5, color: "#172f3a" }}
           >
             {analysis.score.value}/100 · Grade {analysis.score.grade}
           </Text>

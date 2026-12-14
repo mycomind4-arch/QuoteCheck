@@ -34,13 +34,13 @@ const kindLabels: Record<string, string> = {
 };
 
 function ScoreMark({ value, grade }: { value: number; grade: string }) {
-  const radius = 39;
+  const radius = 43;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - value / 100);
   const tone = value >= 78 ? "text-emerald-700" : value >= 62 ? "text-amber-700" : "text-rose-700";
 
   return (
-    <div className="relative grid h-32 w-32 shrink-0 place-items-center text-[#147b78]">
+    <div className="relative grid h-44 w-44 shrink-0 place-items-center text-[#147b78] sm:h-48 sm:w-48">
       <svg
         viewBox="0 0 100 100"
         className="absolute inset-0 h-full w-full -rotate-90"
@@ -68,10 +68,12 @@ function ScoreMark({ value, grade }: { value: number; grade: string }) {
         />
       </svg>
       <div className="relative text-center text-[#17212b]">
-        <div className={`font-mono text-4xl font-semibold leading-none tracking-tight ${tone}`}>
+        <div
+          className={`font-mono text-6xl font-bold leading-none tracking-tight sm:text-7xl ${tone}`}
+        >
           {value}
         </div>
-        <div className="mt-2 text-[10px] font-bold uppercase tracking-[.18em] text-slate-500">
+        <div className="mt-2 text-[10px] font-extrabold uppercase tracking-[.18em] text-slate-500">
           Grade {grade}
         </div>
       </div>
@@ -143,7 +145,11 @@ function FindingCard({
               <span className="mb-1 block text-[9px] font-extrabold uppercase tracking-[.14em] text-slate-400">
                 Quoted from your document
               </span>
-              “{finding.quote}”
+              “
+              <span className="font-extrabold text-rose-700 underline decoration-rose-500 decoration-2 underline-offset-4">
+                {finding.quote}
+              </span>
+              ”
             </blockquote>
           ) : null}
           {onViewEvidence && finding.quote ? (
@@ -376,8 +382,23 @@ export function LiveAnalysisReport({
   const [focusFinding, setFocusFinding] = useState<Finding | null>(null);
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportError, setExportError] = useState("");
+  const [scoreDetailsOpen, setScoreDetailsOpen] = useState(false);
   const total = analysis.ledger.printedTotalCents ?? analysis.ledger.calculatedTotalCents;
   const attentionCount = analysis.findings.filter((finding) => finding.severity !== "info").length;
+  const evidenceCount = analysis.findings.filter(
+    (finding) => finding.severity !== "info" && finding.quote && finding.page,
+  ).length;
+  const boundedExposureCents = analysis.findings.reduce(
+    (sum, finding) =>
+      sum + (finding.exposureCents && finding.exposureCents > 0 ? finding.exposureCents : 0),
+    0,
+  );
+  const severityCounts = {
+    critical: analysis.findings.filter((finding) => finding.severity === "critical").length,
+    high: analysis.findings.filter((finding) => finding.severity === "high").length,
+    medium: analysis.findings.filter((finding) => finding.severity === "medium").length,
+    low: analysis.findings.filter((finding) => finding.severity === "low").length,
+  };
   const mismatches = analysis.ledger.reconciliations.filter(
     (item) => item.status === "mismatch",
   ).length;
@@ -456,12 +477,12 @@ export function LiveAnalysisReport({
         </div>
       </header>
 
-      <section className="grid gap-6 overflow-hidden rounded-2xl border border-[#d9e1dc] bg-white p-5 shadow-[0_14px_38px_rgba(24,39,43,.06)] sm:grid-cols-[205px_minmax(0,1fr)] sm:items-center sm:p-8">
+      <section className="grid gap-6 overflow-hidden rounded-2xl border border-[#d9e1dc] bg-white p-5 shadow-[0_14px_38px_rgba(24,39,43,.06)] sm:grid-cols-[240px_minmax(0,1fr)] sm:items-center sm:p-8">
         <div className="flex items-center gap-4 sm:flex-col sm:items-center sm:justify-center">
           <ScoreMark value={analysis.score.value} grade={analysis.score.grade} />
           <div className="sm:text-center">
             <p className="text-[9px] font-extrabold uppercase tracking-[.16em] text-slate-500">
-              Quote clarity score
+              Quote trust score
             </p>
             <p className="mt-1 text-[12px] font-semibold text-[#34464c]">
               A reading of the document, not a contractor rating
@@ -480,7 +501,7 @@ export function LiveAnalysisReport({
             each finding to review the source wording, understand why it matters, and copy a
             question for the contractor.
           </p>
-          <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-[#e5e9e5] pt-5 sm:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-[#e5e9e5] pt-5 sm:grid-cols-3 lg:grid-cols-6">
             <div>
               <p className="text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">
                 Quoted total
@@ -513,7 +534,65 @@ export function LiveAnalysisReport({
                 {mismatches}
               </p>
             </div>
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">
+                Findings with page evidence
+              </p>
+              <p className="mt-1 font-mono text-[19px] font-semibold tracking-tight">
+                {attentionCount > 0 ? `${evidenceCount}/${attentionCount}` : "—"}
+              </p>
+            </div>
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[.12em] text-slate-400">
+                Estimated exposure noted
+              </p>
+              <p className="mt-1 font-mono text-[19px] font-semibold tracking-tight">
+                {boundedExposureCents > 0 ? money(boundedExposureCents) : "Not quantified"}
+              </p>
+              {boundedExposureCents > 0 ? (
+                <p className="mt-1 max-w-[180px] text-[8px] leading-relaxed text-slate-400">
+                  Sum of finding estimates; amounts may overlap and are not confirmed losses.
+                </p>
+              ) : null}
+            </div>
           </div>
+          {analysis.score.breakdown.length > 0 ? (
+            <div className="mt-5 border-t border-[#e5e9e5] pt-4">
+              <button
+                type="button"
+                className="text-[11px] font-bold text-[#176b65] underline decoration-[#9bc4bb] underline-offset-4"
+                onClick={() => setScoreDetailsOpen((open) => !open)}
+                aria-expanded={scoreDetailsOpen}
+              >
+                {scoreDetailsOpen ? "Hide score calculation" : "How this score was calculated"}
+              </button>
+              {scoreDetailsOpen ? (
+                <div className="mt-3 space-y-2 rounded-lg bg-[#f7f9f7] p-3">
+                  <div className="flex items-center justify-between gap-3 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                    <span>Starting score</span>
+                    <span className="font-mono">100</span>
+                  </div>
+                  {analysis.score.breakdown.map((item) => (
+                    <div
+                      key={item.label}
+                      className="flex items-start justify-between gap-4 text-[11px]"
+                    >
+                      <span className="text-[#52616a]">{item.label}</span>
+                      <span
+                        className={`shrink-0 font-mono font-bold ${item.delta < 0 ? "text-rose-700" : "text-emerald-700"}`}
+                      >
+                        {item.delta < 0 ? `${item.delta} pts` : "No deduction"}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="flex items-center justify-between gap-3 border-t border-[#e1e8e3] pt-2 text-[11px] font-extrabold text-[#263640]">
+                    <span>Final quote trust score</span>
+                    <span className="font-mono">{analysis.score.value}/100</span>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -593,9 +672,25 @@ export function LiveAnalysisReport({
               What deserves your attention
             </h3>
           </div>
-          <span className="font-mono text-[11px] text-slate-400">
-            {analysis.findings.length} findings
-          </span>
+          <div className="flex flex-wrap justify-end gap-1.5">
+            {(
+              [
+                ["Critical", severityCounts.critical, "border-rose-200 bg-rose-50 text-rose-800"],
+                ["High", severityCounts.high, "border-orange-200 bg-orange-50 text-orange-800"],
+                ["Medium", severityCounts.medium, "border-amber-200 bg-amber-50 text-amber-800"],
+                ["Low", severityCounts.low, "border-slate-200 bg-slate-50 text-slate-700"],
+              ] as const
+            )
+              .filter(([, count]) => count > 0)
+              .map(([label, count, tone]) => (
+                <span
+                  key={label}
+                  className={`rounded-full border px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wide ${tone}`}
+                >
+                  {count} {label}
+                </span>
+              ))}
+          </div>
         </div>
         {orderedFindings.length ? (
           <div className="grid gap-4 lg:grid-cols-2">
