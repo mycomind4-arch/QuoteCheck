@@ -23,7 +23,7 @@ test("home page and full report workflow remain usable across device widths", as
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   await expect(
-    page.getByRole("heading", { name: /before you sign,? know what the quote leaves out/i }),
+    page.getByRole("heading", { name: /the number on the quote is never the whole story/i }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: /open the full apex roofing sample report/i }),

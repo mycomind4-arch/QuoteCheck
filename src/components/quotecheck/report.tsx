@@ -3,16 +3,45 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { type Sample } from "@/lib/quotecheck-samples";
 
+export function LogoMark({ size = 40 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      className="logo-mark"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <linearGradient id="qc-logo-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#52a8ff" />
+          <stop offset="1" stopColor="#2f5cff" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M38 9.5A20 20 0 1 0 43 24"
+        fill="none"
+        stroke="url(#qc-logo-grad)"
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M14 23l9 9L42 9"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="5.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 export function Brand() {
   return (
     <span className="brand">
-      <span className="brand-icon">
-        <FileText size={27} strokeWidth={1.6} />
-        <span>
-          <Check size={12} strokeWidth={3} />
-        </span>
-      </span>
-      QuoteCheck<span className="text-primary">.</span>
+      <LogoMark size={40} />
+      QuoteCheck
     </span>
   );
 }

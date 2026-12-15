@@ -3,15 +3,23 @@ import { useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
+  BarChart3,
   Check,
   ChevronRight,
   FileSearch,
+  FileText,
+  Lightbulb,
   ListChecks,
   LockKeyhole,
   Menu,
   MessageSquareText,
   Pencil,
+  Play,
+  Rocket,
+  Scale,
+  Search,
   ShieldCheck,
+  Zap,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,17 +29,18 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Brand, ReportDialog, ReportPreview } from "@/components/quotecheck/report";
+import { Brand, ReportDialog } from "@/components/quotecheck/report";
+import { HeroReport } from "@/components/quotecheck/hero-report";
 import { QuoteInput } from "@/components/quotecheck/quote-input";
 import { samples, sampleFlagCount, trades, type Sample } from "@/lib/quotecheck-samples";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "QuoteCheck — read between the lines before you sign" },
+      { title: "QuoteCheck | The Number on the Quote is Never the Whole Story" },
       {
         name: "description",
         content:
-          "A second opinion on contractor quotes. Explore cited sample reports, spot missing scope and arithmetic errors, and find the questions to ask before signing.",
+          "Forensic-level analysis of any quote, proposal or estimate. Find hidden costs, missing details and risks before you commit. Private by default: your PDF is analyzed in your browser.",
       },
       { property: "og:title", content: "QuoteCheck — the number is never the whole story" },
       {
@@ -148,10 +157,14 @@ function Index() {
             className={menu ? "nav-links mobile-open" : "nav-links"}
             aria-label="Main navigation"
           >
+            <a href="#" className="active" onClick={() => setMenu(false)}>
+              Home
+            </a>
             {[
-              ["How it works", "/how-it-works"],
-              ["What we check", "/what-we-check"],
+              ["Analyze", "#check-quote"],
               ["Samples", "/samples"],
+              ["What we check", "/what-we-check"],
+              ["How it works", "/how-it-works"],
               ["FAQ", "/faq"],
             ].map(([label, href]) => (
               <a key={label} href={href} onClick={() => setMenu(false)}>
@@ -160,8 +173,11 @@ function Index() {
             ))}
           </nav>
           <span className="browser-status">
-            <span className="status-dot" /> Runs in your browser
+            <LockKeyhole size={14} /> Private by Default
           </span>
+          <a className="btn-primary nav-cta" href="#check-quote">
+            Get Started Free <ArrowRight size={15} />
+          </a>
           <Button
             className="mobile-menu"
             variant="ghost"
@@ -175,49 +191,89 @@ function Index() {
         </div>
       </header>
       <main>
-        <section className="hero page-width">
-          <div className="hero-copy">
-            <span className="eyebrow hero-eyebrow">
-              <span /> THE SECOND OPINION ON EVERY CONTRACTOR QUOTE
-            </span>
-            <h1>
-              Before you sign,
-              <br />
-              know what the quote
-              <br />
-              <em>leaves out.</em>
-            </h1>
-            <p>
-              Get a second read before you commit. QuoteCheck checks the math, surfaces unclear
-              scope and exclusions, and turns the fine print into specific questions for your
-              contractor.
-            </p>
-            <ul className="hero-benefits" aria-label="What QuoteCheck does">
-              <li>
-                <Check size={15} /> Reconcile line items and totals
-              </li>
-              <li>
-                <Check size={15} /> Surface scope gaps and allowances
-              </li>
-              <li>
-                <Check size={15} /> Get evidence-linked questions to ask
-              </li>
-            </ul>
-            <div className="hero-actions">
-              <Button size="lg" asChild>
-                <a href="#check-quote">
-                  Analyze my quote <ArrowRight />
-                </a>
-              </Button>
-              <Button size="lg" variant="outline" onClick={() => openSample("apex")}>
-                Explore a sample report <ArrowUpRight />
-              </Button>
+        <section className="hero-shell">
+          <div className="hero-glow" aria-hidden="true" />
+          <div className="hero page-width">
+            <div className="hero-copy">
+              <span className="eyebrow hero-eyebrow">ANALYZE • COMPARE • UNCOVER THE TRUTH</span>
+              <h1>
+                The Number on the Quote is <em>Never</em> the Whole Story
+              </h1>
+              <p>
+                QuoteCheck delivers forensic-level analysis of any quote, proposal or estimate,
+                finding hidden costs, missing details and risks before you commit.
+              </p>
+              <div className="hero-actions">
+                <Button size="lg" asChild className="btn-glow">
+                  <a href="#check-quote">
+                    <Search /> Analyze Your Quote Free <ArrowRight />
+                  </a>
+                </Button>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="btn-outline-glow"
+                  onClick={() => openSample("apex")}
+                >
+                  <Play /> Watch Demo
+                </Button>
+              </div>
+              <ul className="trust-row" aria-label="Why people trust QuoteCheck">
+                <li>
+                  <ShieldCheck size={30} strokeWidth={1.5} />
+                  <span>
+                    Private by
+                    <br />
+                    Default
+                  </span>
+                </li>
+                <li>
+                  <Zap size={30} strokeWidth={1.5} />
+                  <span>
+                    Fast &amp; Accurate
+                    <br />
+                    Results
+                  </span>
+                </li>
+                <li>
+                  <LockKeyhole size={30} strokeWidth={1.5} />
+                  <span>
+                    Runs in Your
+                    <br />
+                    Browser
+                  </span>
+                </li>
+                <li>
+                  <Scale size={30} strokeWidth={1.5} />
+                  <span>
+                    Compare Up To
+                    <br />4 Quotes
+                  </span>
+                </li>
+              </ul>
             </div>
-            <span className="privacy">
-              <LockKeyhole size={13} /> Private by design. Your PDF is analyzed on this device.
-            </span>
+            <HeroReport onOpen={() => openSample("apex")} />
           </div>
-          <ReportPreview onOpen={() => openSample("apex")} />
+        </section>
+        <section className="feature-strip page-width" aria-label="What QuoteCheck does">
+          {[
+            [FileText, "Full Document Analysis", "Quotes, contracts, proposals and more"],
+            [Scale, "Side-by-Side Comparison", "See the differences. Spot the risks."],
+            [Lightbulb, "Smart Insights", "Evidence-linked findings and questions to ask"],
+            [BarChart3, "Visual Reports", "Clear, actionable reports in seconds"],
+            [Rocket, "Works Everywhere", "Desktop, tablet or mobile"],
+          ].map(([Icon, title, text]) => {
+            const FeatIcon = Icon as typeof FileText;
+            return (
+              <div className="feature" key={String(title)}>
+                <FeatIcon size={34} strokeWidth={1.4} />
+                <div>
+                  <b>{String(title)}</b>
+                  <span>{String(text)}</span>
+                </div>
+              </div>
+            );
+          })}
         </section>
         <section className="stats-band">
           <div className="page-width stats">

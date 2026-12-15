@@ -82,8 +82,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "QuoteCheck" },
-      { name: "description", content: "A second opinion on every contractor quote." },
+      {
+        name: "description",
+        content:
+          "QuoteCheck delivers forensic-level analysis of any quote, proposal or estimate. Find hidden costs, missing details and risks before you commit.",
+      },
       { name: "author", content: "QuoteCheck" },
+      { name: "theme-color", content: "#04060d" },
       { property: "og:title", content: "QuoteCheck" },
       { property: "og:description", content: "A second opinion on every contractor quote." },
       { property: "og:type", content: "website" },
@@ -92,7 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;450;500;550;600;650;700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,600;0,700;0,800;1,800&family=JetBrains+Mono:wght@400;500&display=swap",
       },
       {
         rel: "stylesheet",

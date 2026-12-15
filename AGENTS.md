@@ -7,7 +7,8 @@
 - Standard PDF extraction, OCR, analysis, report viewing, and report export run in the browser. Do not upload original PDFs for normal analysis.
 - The free release does not expose AI review or call paid AI services. Do not add a metered AI binding or send quote text to a third-party service without explicit approval.
 - Keep the project free-first. Do not add paid SaaS dependencies, payment providers, user tracking, or a mandatory account system without explicit approval.
-- Keep the current editorial paper-and-red-pencil visual identity while making navigation, report actions, and evidence links genuinely functional.
+- Visual identity: dark navy "neon" theme (indigo/violet gradients, blue accents, green/red/amber status colors) with Plus Jakarta Sans headings and Inter body text. Tokens live in `:root` in `src/styles.css`; the "Dark neon redesign" block at the end of that file restyles components. Keep navigation, report actions, and evidence links genuinely functional.
+- Do not present sample numbers as real. `HeroReport` (the angled hero card) is a labelled fictional sample; the live report's score, findings, and summary must always derive from `Analysis`. Do not add unverifiable social proof (user counts, testimonials, star ratings).
 
 ## Frontend architecture
 
