@@ -37,6 +37,7 @@ test("home page and full report workflow remain usable across device widths", as
 
   const report = page.locator('section[aria-label^="QuoteCheck report for"]');
   await expect(report).toBeVisible({ timeout: 20_000 });
+  await expect(report.getByText("Quote Clarity Score", { exact: true })).toBeVisible();
   await expect(report.getByRole("heading", { name: "What deserves your attention" })).toBeVisible();
   await expect(report.getByRole("heading", { name: "Line-item review" })).toBeVisible();
   await expect(
@@ -177,4 +178,28 @@ test("PDF upload, original document viewer and evidence search fit phone and tab
   const initialZoom = Number(await zoom.inputValue());
   await report.getByRole("button", { name: "Zoom in" }).click();
   await expect.poll(async () => Number(await zoom.inputValue())).toBeGreaterThan(initialZoom);
+});
+
+test("security headers and disabled review endpoint have explicit responses", async ({
+  request,
+}) => {
+  const home = await request.get("/");
+  expect(home.ok()).toBeTruthy();
+  expect(home.headers()["x-content-type-options"]).toBe("nosniff");
+  expect(home.headers()["x-frame-options"]).toBe("DENY");
+  expect(home.headers()["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(home.headers()["permissions-policy"]).toContain("camera=()");
+  expect(home.headers()["strict-transport-security"]).toContain("max-age=31536000");
+
+  const post = await request.post("/api/review", { data: {} });
+  expect(post.status()).toBe(503);
+  await expect(post.json()).resolves.toMatchObject({ error: "ai_disabled" });
+
+  const get = await request.get("/api/review");
+  expect(get.status()).toBe(405);
+  expect(get.headers()["allow"]).toBe("POST");
+  await expect(get.json()).resolves.toMatchObject({ error: "method_not_allowed" });
+
+  const options = await request.fetch("/api/review", { method: "OPTIONS" });
+  expect(options.status()).toBe(204);
 });

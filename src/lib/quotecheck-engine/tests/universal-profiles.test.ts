@@ -9,10 +9,34 @@ const analyze = (lines: string[]) =>
 
 describe("universal industry profiles", () => {
   it.each([
-    ["automotive", "AUTO REPAIR ESTIMATE", "Brake inspection and diagnostic results", "OEM replacement parts", "Labor hours and shop rate"],
-    ["commercial_services", "COMMERCIAL CLEANING SERVICE CONTRACT", "Weekly janitorial service frequency", "Facility service levels and areas covered", "Consumables and supplies provided"],
-    ["professional_services", "IT SERVICES STATEMENT OF WORK", "Software implementation consulting", "Project deliverables and milestones", "Client dependencies and acceptance criteria"],
-    ["equipment", "EQUIPMENT INSTALLATION PROPOSAL", "Industrial machinery model and configuration", "Delivery and commissioning", "Equipment warranty and maintenance support"],
+    [
+      "automotive",
+      "AUTO REPAIR ESTIMATE",
+      "Brake inspection and diagnostic results",
+      "OEM replacement parts",
+      "Labor hours and shop rate",
+    ],
+    [
+      "commercial_services",
+      "COMMERCIAL CLEANING SERVICE CONTRACT",
+      "Weekly janitorial service frequency",
+      "Facility service levels and areas covered",
+      "Consumables and supplies provided",
+    ],
+    [
+      "professional_services",
+      "IT SERVICES STATEMENT OF WORK",
+      "Software implementation consulting",
+      "Project deliverables and milestones",
+      "Client dependencies and acceptance criteria",
+    ],
+    [
+      "equipment",
+      "EQUIPMENT INSTALLATION PROPOSAL",
+      "Industrial machinery model and configuration",
+      "Delivery and commissioning",
+      "Equipment warranty and maintenance support",
+    ],
   ] as const)("detects %s documents and selects a matching profile", (expected, ...lines) => {
     expect(detectTrade(lines.join("\n"))).toBe(expected);
     const result = analyze([...lines, "Project Total $4,500.00"]);

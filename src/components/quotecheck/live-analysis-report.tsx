@@ -134,7 +134,9 @@ function ScoreMark({ value, grade }: { value: number; grade: string }) {
             {value}
             <span className="text-[34px]">%</span>
           </div>
-          <div className="mt-1 font-display text-[19px] font-semibold text-white">Trust Score</div>
+          <div className="mt-1 font-display text-[19px] font-semibold text-white">
+            Quote Clarity Score
+          </div>
         </div>
       </div>
       <span
@@ -617,7 +619,7 @@ export function LiveAnalysisReport({
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)]">
         <section
           className="flex flex-col items-center justify-center rounded-[20px] border border-[rgba(120,150,255,.28)] bg-[linear-gradient(180deg,rgba(14,22,52,.88),rgba(7,12,30,.9))] p-6 shadow-[0_0_36px_rgba(50,80,255,.18)]"
-          aria-label="Trust score"
+          aria-label="Quote clarity score"
         >
           <ScoreMark value={analysis.score.value} grade={analysis.score.grade} />
           <p className="mt-4 max-w-[240px] text-center text-[12.5px] leading-snug text-[#d5dbee]">

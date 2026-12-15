@@ -598,7 +598,8 @@ export const TRADE_SCOPE: Record<TradeKey, ScopeExpectation[]> = {
     {
       key: "diagnostic_basis",
       label: "Diagnostic findings & repair basis",
-      addressed: /\b(diagnostic|trouble\s+code|inspection\s+findings|cause\s+of\s+failure|test\s+results?)\b/i,
+      addressed:
+        /\b(diagnostic|trouble\s+code|inspection\s+findings|cause\s+of\s+failure|test\s+results?)\b/i,
       why: "A repair estimate is easier to evaluate when it identifies the symptom, diagnostic result, and reason each repair is recommended.",
       ask: "Please provide the diagnostic findings and explain which repairs are required versus recommended.",
       severity: "high",
@@ -622,7 +623,8 @@ export const TRADE_SCOPE: Record<TradeKey, ScopeExpectation[]> = {
     {
       key: "supplemental_damage",
       label: "Supplemental or hidden-damage process",
-      addressed: /\b(supplement(al)?|hidden\s+damage|tear[- ]?down|additional\s+damage|change\s+estimate)\b/i,
+      addressed:
+        /\b(supplement(al)?|hidden\s+damage|tear[- ]?down|additional\s+damage|change\s+estimate)\b/i,
       why: "Collision and mechanical work can reveal additional damage after disassembly; the approval process should be clear.",
       ask: "Will you stop and obtain written approval with a revised estimate before performing additional work?",
       severity: "high",
@@ -632,7 +634,8 @@ export const TRADE_SCOPE: Record<TradeKey, ScopeExpectation[]> = {
     {
       key: "service_frequency",
       label: "Service frequency & coverage",
-      addressed: /\b(daily|weekly|biweekly|monthly|quarterly|annual(ly)?|per\s+visit|service\s+frequency|schedule)\b/i,
+      addressed:
+        /\b(daily|weekly|biweekly|monthly|quarterly|annual(ly)?|per\s+visit|service\s+frequency|schedule)\b/i,
       why: "A recurring service price is only comparable when frequency, days, and included visits are defined.",
       ask: "List the service frequency, visit duration, days or hours covered, and any excluded visits.",
       severity: "high",
@@ -640,7 +643,8 @@ export const TRADE_SCOPE: Record<TradeKey, ScopeExpectation[]> = {
     {
       key: "service_level",
       label: "Tasks, locations & service levels",
-      addressed: /\b(task\s+list|scope\s+of\s+work|service\s+level|response\s+time|areas\s+covered|square\s+feet|work\s+order)\b/i,
+      addressed:
+        /\b(task\s+list|scope\s+of\s+work|service\s+level|response\s+time|areas\s+covered|square\s+feet|work\s+order)\b/i,
       why: "Broad service labels can hide differences in task coverage, response times, and locations served.",
       ask: "Attach a site-by-site task list and define response times, service levels, and exclusions.",
       severity: "medium",
@@ -648,7 +652,8 @@ export const TRADE_SCOPE: Record<TradeKey, ScopeExpectation[]> = {
     {
       key: "consumables",
       label: "Supplies, materials & consumables",
-      addressed: /\b(consumables|supplies|chemicals|materials\s+provided|equipment\s+provided|customer[- ]supplied)\b/i,
+      addressed:
+        /\b(consumables|supplies|chemicals|materials\s+provided|equipment\s+provided|customer[- ]supplied)\b/i,
       why: "Supplies and equipment may be included, capped, or billed separately from the service fee.",
       ask: "Confirm which supplies, consumables, and equipment are included and how replenishment is billed.",
       severity: "medium",
@@ -656,7 +661,8 @@ export const TRADE_SCOPE: Record<TradeKey, ScopeExpectation[]> = {
     {
       key: "renewal_termination",
       label: "Renewal & termination terms",
-      addressed: /\b(auto(matic)?\s+renew(al)?|renewal|termination|cancel(lation)?\s+(notice|fee)|notice\s+period)\b/i,
+      addressed:
+        /\b(auto(matic)?\s+renew(al)?|renewal|termination|cancel(lation)?\s+(notice|fee)|notice\s+period)\b/i,
       why: "Recurring service proposals should make renewal, price changes, and cancellation rights visible.",
       ask: "State the initial term, renewal method, price-adjustment rules, and cancellation notice or fees.",
       severity: "medium",
@@ -666,7 +672,8 @@ export const TRADE_SCOPE: Record<TradeKey, ScopeExpectation[]> = {
     {
       key: "deliverables_acceptance",
       label: "Defined deliverables & acceptance",
-      addressed: /\b(deliverables?|acceptance\s+criteria|definition\s+of\s+done|final\s+handoff|milestones?)\b/i,
+      addressed:
+        /\b(deliverables?|acceptance\s+criteria|definition\s+of\s+done|final\s+handoff|milestones?)\b/i,
       why: "A service fee is difficult to evaluate without a concrete description of what will be delivered and when it is accepted.",
       ask: "List each deliverable, due date, review cycle, and objective acceptance criteria.",
       severity: "high",
@@ -674,7 +681,8 @@ export const TRADE_SCOPE: Record<TradeKey, ScopeExpectation[]> = {
     {
       key: "hours_assumptions",
       label: "Hours, capacity & assumptions",
-      addressed: /\b(hours?|days?|capacity|resource(s)?|staffing|assumptions|out\s+of\s+scope|not\s+to\s+exceed)\b/i,
+      addressed:
+        /\b(hours?|days?|capacity|resource(s)?|staffing|assumptions|out\s+of\s+scope|not\s+to\s+exceed)\b/i,
       why: "Retainer and project proposals can expand when included capacity and out-of-scope work are not bounded.",
       ask: "Specify included hours or capacity, assumptions, overage rates, and the approval process for out-of-scope work.",
       severity: "medium",
@@ -682,7 +690,8 @@ export const TRADE_SCOPE: Record<TradeKey, ScopeExpectation[]> = {
     {
       key: "ownership_handoff",
       label: "Work product ownership & handoff",
-      addressed: /\b(ownership|intellectual\s+property|source\s+files?|credentials|handoff|license\s+to\s+use|work\s+product)\b/i,
+      addressed:
+        /\b(ownership|intellectual\s+property|source\s+files?|credentials|handoff|license\s+to\s+use|work\s+product)\b/i,
       why: "The proposal should say what files, access, documentation, and usage rights transfer at completion.",
       ask: "Confirm ownership or usage rights and list the source files, documentation, credentials, and handoff materials provided.",
       severity: "medium",
@@ -690,7 +699,8 @@ export const TRADE_SCOPE: Record<TradeKey, ScopeExpectation[]> = {
     {
       key: "dependencies",
       label: "Client dependencies & response obligations",
-      addressed: /\b(client|customer)\s+(responsibilit|to\s+provide|must\s+provide)|dependencies|access\s+to|feedback\s+within|approval\s+within/i,
+      addressed:
+        /\b(client|customer)\s+(responsibilit|to\s+provide|must\s+provide)|dependencies|access\s+to|feedback\s+within|approval\s+within/i,
       why: "Client-side dependencies can affect deadlines and may create extra fees if responsibilities are unclear.",
       ask: "List required client inputs, access, decision-makers, and how delays affect schedule or fees.",
       severity: "low",
@@ -700,7 +710,8 @@ export const TRADE_SCOPE: Record<TradeKey, ScopeExpectation[]> = {
     {
       key: "equipment_spec",
       label: "Make, model & configuration",
-      addressed: /\b(make|model|part\s+number|serial\s+number|specification|capacity|configuration)\b/i,
+      addressed:
+        /\b(make|model|part\s+number|serial\s+number|specification|capacity|configuration)\b/i,
       why: "Equipment price and suitability depend on the exact model, configuration, and included accessories.",
       ask: "Provide manufacturer, model, configuration, included accessories, and the applicable specification sheet.",
       severity: "high",
@@ -708,7 +719,8 @@ export const TRADE_SCOPE: Record<TradeKey, ScopeExpectation[]> = {
     {
       key: "delivery_install",
       label: "Delivery, installation & commissioning",
-      addressed: /\b(delivery|freight|installation|commissioning|setup|start[- ]up|calibration|training)\b/i,
+      addressed:
+        /\b(delivery|freight|installation|commissioning|setup|start[- ]up|calibration|training)\b/i,
       why: "The purchase price may not include freight, setup, calibration, commissioning, or operator training.",
       ask: "Confirm delivery, unloading, installation, commissioning, calibration, and training responsibilities.",
       severity: "medium",

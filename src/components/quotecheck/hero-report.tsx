@@ -87,7 +87,7 @@ export function HeroReport({ onOpen, analysis }: { onOpen: () => void; analysis:
             </svg>
             <div>
               <b>{analysis.score.value}%</b>
-              <span>Trust Score</span>
+              <span>Quote Clarity Score</span>
             </div>
           </div>
           <ul>

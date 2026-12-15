@@ -256,3 +256,32 @@ Implemented locally for review:
 - Added regression coverage for all four states, explicit inclusion/exclusion comparison, and contradictory wording.
 
 Important limitation: this is still deterministic text matching against extracted document lines, not a semantic or legal determination. A match may refer to a different part of the project, and OCR or missing attachments can change the result. The UI therefore labels the states as document evidence and asks users to verify the source passage. The rules need broader trade-specific aliases and independently reviewed real-world quote fixtures before accuracy claims or broad marketing.
+
+## 2026-12-15 — production hardening pass
+
+Implemented and locally verified:
+
+- Added Worker-wide response headers: HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, and legacy cross-domain policy restrictions. Error-rendering responses receive the same headers.
+- Corrected the visible report and homepage sample metric label from Trust Score to Quote Clarity Score. The score is a document-review signal, not a contractor rating.
+- Made the disabled /api/review route explicit: POST returns 503 ai_disabled; GET returns JSON 405 method_not_allowed; OPTIONS is handled by TanStack's preflight layer with 204.
+- Added unit coverage for response-header preservation and security-header defaults.
+- Added browser E2E assertions for response headers and API method behavior.
+- Enabled Workers Logs and Traces with conservative sampling (10% logs, 1% traces). No new paid services or bindings were provisioned.
+- Added Playwright Chromium installation and browser E2E execution to GitHub Actions; corrected Playwright config so CI uses its managed browser while local runs may opt into CHROME_PATH.
+- Increased the Vitest per-test timeout to 15 seconds after two PDF/report rendering tests exceeded the old 5-second ceiling under parallel load. This changes only the test harness timeout, not product runtime behavior.
+- Applied formatting-only cleanup to two existing files so the repository-wide lint command passes.
+
+Verification on this pass:
+
+- Unit/application suite: 149 passed.
+- TypeScript: passed.
+- ESLint: 0 errors; 11 existing Fast Refresh warnings.
+- Production dependency audit: 0 vulnerabilities.
+- Playwright: 10 passed across desktop Chromium and Pixel 7 emulation, including pasted-text analysis, report layout, PDF upload/viewer/evidence search, mobile navigation, security headers, and disabled API behavior.
+
+Remaining production gates (not represented as complete by this pass):
+
+- A strict Content-Security-Policy has not been enforced yet. It needs a report-only compatibility review against PDF.js, local Tesseract/WASM workers, blob URLs, generated PDF downloads, and the external font stylesheet before enforcement.
+- Cloudflare WAF rate limiting is not configured or verified. The only AI endpoint is deliberately disabled; do not treat the in-isolate limiter as authoritative if a server-side endpoint is introduced.
+- There is still no account system, server-side report persistence, payment processing, customer-data backup/restore, or support/incident process. These remain explicit product decisions and launch gates.
+- Scope matching and scoring remain heuristic and require independently reviewed real-world fixtures before accuracy claims.
