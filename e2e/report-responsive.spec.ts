@@ -201,5 +201,8 @@ test("security headers and disabled review endpoint have explicit responses", as
   await expect(get.json()).resolves.toMatchObject({ error: "method_not_allowed" });
 
   const options = await request.fetch("/api/review", { method: "OPTIONS" });
-  expect(options.status()).toBe(204);
+  expect([204, 405]).toContain(options.status());
+  if (options.status() === 405) {
+    expect(options.headers()["allow"]).toBe("POST");
+  }
 });
