@@ -10,7 +10,15 @@
  */
 import { fmt } from "./money";
 import { scopeFor, TRADE_DETECT, TRADE_LABELS } from "./trades";
-import type { Finding, LedgerResult, PageText, QuoteMeta, Severity, TradeKey } from "./types";
+import type {
+  Finding,
+  LedgerResult,
+  PageText,
+  QuoteMeta,
+  ScopeAssessment,
+  Severity,
+  TradeKey,
+} from "./types";
 
 interface Hit {
   page: number;
@@ -81,7 +89,7 @@ export function detectMeta(pages: PageText[]): QuoteMeta {
 // ── Exclusions ───────────────────────────────────────────────────────────────
 const EXCLUSION_PATTERNS: { re: RegExp; sev: Severity; why: string }[] = [
   {
-    re: /\b(not\s+included|not\s+covered|excluded?|excludes?|exclusions?|does\s+not\s+include|do(es)?\s+not\s+cover|not\s+part\s+of\s+(this|the)\s+(quote|estimate|scope|price|contract))\b/i,
+    re: /\b(not\s+included|not\s+covered|not\s+(?:provided|supplied|furnished|installed|performed|handled)|excluded?|excludes?|exclusions?|does\s+not\s+include|do(es)?\s+not\s+cover|not\s+part\s+of\s+(this|the)\s+(quote|estimate|scope|price|contract))\b/i,
     sev: "high",
     why: "The contractor has explicitly carved this out of the price. If you need it, you will pay for it separately.",
   },
@@ -542,27 +550,79 @@ function mathFindings(ledger: LedgerResult): Finding[] {
   return out;
 }
 
-// ── Scope gaps ───────────────────────────────────────────────────────────────
-function detectGaps(fullText: string, trade: TradeKey): Finding[] {
-  const out: Finding[] = [];
-  for (const exp of scopeFor(trade)) {
-    if (!exp.addressed.test(fullText)) {
-      out.push({
-        id: id("gap"),
-        kind: "scope_gap",
-        severity: exp.severity,
-        title: `Not mentioned: ${exp.label}`,
-        why: exp.why,
-        ask: exp.ask,
-      });
+// ── Four-state scope assessment ──────────────────────────────────────────────
+const EXPLICIT_SCOPE_EXCLUSION =
+  /\b(not\s+included|not\s+covered|not\s+(?:provided|supplied|furnished|installed|performed|handled)|excluded?|excludes?|does\s+not\s+include|do(es)?\s+not\s+cover|by\s+(?:others|owner|homeowner|client|customer)|owner[\s-]supplied|(?:provided|supplied|furnished)\s+by\s+(?:the\s+)?(?:owner|homeowner|client|customer)|(?:owner|homeowner|client|customer)\s+(?:will|shall|to)\s+(?:provide|supply))\b/i;
+const EXPLICIT_SCOPE_INCLUSION =
+  /\b(included|includes?|provided|supplied|furnished|installed|performed|completed|handled|covered|will\s+(?:provide|supply|install|perform|complete|handle|include)|shall\s+(?:provide|supply|install|perform|complete|handle|include))\b/i;
+
+export function assessScope(pages: PageText[], trade: TradeKey): ScopeAssessment[] {
+  const lines = allLines(pages);
+  return scopeFor(trade).map((expectation) => {
+    const matches = lines.filter(({ line }) => {
+      expectation.addressed.lastIndex = 0;
+      return expectation.addressed.test(line);
+    });
+    if (!matches.length) {
+      return {
+        key: expectation.key,
+        label: expectation.label,
+        status: "not_stated",
+        severity: expectation.severity,
+        why: expectation.why,
+        ask: expectation.ask,
+      };
     }
-  }
-  return out;
+    const exclusions = matches.filter(({ line }) => EXPLICIT_SCOPE_EXCLUSION.test(line));
+    const inclusions = matches.filter(({ line }) =>
+      EXPLICIT_SCOPE_INCLUSION.test(line.replace(EXPLICIT_SCOPE_EXCLUSION, "")),
+    );
+    // Contradictory inclusion and exclusion statements are never silently resolved in favor
+    // of either side. Surface the conflict as unconfirmed and cite the conflicting wording.
+    const contradictory = exclusions.length > 0 && inclusions.length > 0;
+    const status = contradictory
+      ? "mentioned_unconfirmed"
+      : exclusions.length
+        ? "explicitly_excluded"
+        : inclusions.length
+          ? "confirmed_included"
+          : "mentioned_unconfirmed";
+    const evidence = exclusions[0] ?? inclusions[0] ?? matches[0];
+    const line = evidence.line;
+    return {
+      key: expectation.key,
+      label: expectation.label,
+      status,
+      severity: expectation.severity,
+      why: expectation.why,
+      ask: expectation.ask,
+      quote: contradictory ? clip(`${exclusions[0].line} | ${inclusions[0].line}`) : clip(line),
+      page: evidence.page,
+    };
+  });
+}
+
+function detectGaps(assessments: ScopeAssessment[]): Finding[] {
+  return assessments
+    .filter((item) => item.status === "not_stated")
+    .map((item) => ({
+      id: id("gap"),
+      kind: "scope_gap",
+      severity: item.severity,
+      title: `Not mentioned: ${item.label}`,
+      why: item.why,
+      ask: item.ask,
+    }));
 }
 
 const ORDER: Record<Severity, number> = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
 
-export function analyzeText(pages: PageText[], trade: TradeKey, ledger: LedgerResult): Finding[] {
+export function analyzeText(
+  pages: PageText[],
+  trade: TradeKey,
+  ledger: LedgerResult,
+  scopeAssessments = assessScope(pages, trade),
+): Finding[] {
   uid = 0;
   const hits = allLines(pages);
   const full = hits.map((h) => h.line).join("\n");
@@ -577,7 +637,7 @@ export function analyzeText(pages: PageText[], trade: TradeKey, ledger: LedgerRe
     ...detectRedFlags(hits),
     ...detectExclusions(hits),
     ...detectAllowances(hits),
-    ...detectGaps(full, trade),
+    ...detectGaps(scopeAssessments),
   ];
   return findings.sort((a, b) => ORDER[a.severity] - ORDER[b.severity]);
 }

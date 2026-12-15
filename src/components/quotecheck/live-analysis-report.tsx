@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { Check, ChevronDown, ChevronUp, Copy, Download, FileText, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Analysis, Finding, LedgerRow } from "@/lib/quotecheck-engine/types";
+import type {
+  Analysis,
+  Finding,
+  LedgerRow,
+  ScopeAssessment,
+  ScopeStatus,
+} from "@/lib/quotecheck-engine/types";
 import { LectorPdfViewer } from "@/components/quotecheck/lector-pdf-viewer";
 
 const money = (cents: number) =>
@@ -31,6 +37,19 @@ const kindLabels: Record<string, string> = {
   assumption: "Assumption",
   allowance: "Allowance",
   payment_term: "Payment term",
+};
+
+const scopeStatusLabels: Record<ScopeStatus, string> = {
+  not_stated: "Not stated",
+  explicitly_excluded: "Explicitly excluded",
+  mentioned_unconfirmed: "Mentioned · inclusion unconfirmed",
+  confirmed_included: "Confirmed included",
+};
+const scopeStatusStyles: Record<ScopeStatus, string> = {
+  not_stated: "border-slate-200 bg-slate-50 text-slate-700",
+  explicitly_excluded: "border-rose-200 bg-rose-50 text-rose-800",
+  mentioned_unconfirmed: "border-amber-200 bg-amber-50 text-amber-900",
+  confirmed_included: "border-emerald-200 bg-emerald-50 text-emerald-800",
 };
 
 function ScoreMark({ value, grade }: { value: number; grade: string }) {
@@ -432,6 +451,21 @@ export function LiveAnalysisReport({
     setPdfOpen(true);
   }
 
+  function showScopeEvidence(item: ScopeAssessment) {
+    if (!item.quote) return;
+    setFocusFinding({
+      id: `scope-${item.key}`,
+      kind: "scope_gap",
+      severity: item.severity,
+      title: item.label,
+      why: item.why,
+      ask: item.ask,
+      quote: item.quote,
+      page: item.page,
+    });
+    setPdfOpen(true);
+  }
+
   return (
     <section
       className="mt-8 w-full space-y-8 rounded-[28px] bg-[#f3f1eb] p-3 text-[#17212b] sm:p-6 lg:p-8"
@@ -610,6 +644,74 @@ export function LiveAnalysisReport({
           ))}
         </div>
       ) : null}
+
+      <section
+        className="rounded-2xl border border-[#d9dfdc] bg-white p-5 shadow-[0_10px_28px_rgba(24,39,43,.045)] sm:p-6"
+        aria-label="Scope coverage assessment"
+      >
+        <div className="border-b border-[#e5e9e5] pb-4">
+          <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#147b78]">
+            Scope coverage
+          </p>
+          <h3 className="mt-1 font-serif text-2xl text-[#1a303b]">What the quote actually says</h3>
+          <p className="mt-2 max-w-4xl text-[12px] leading-[1.7] text-[#596771]">
+            Each checklist topic is classified from matching document wording. A mention is not a
+            commitment: only explicit inclusion language is marked confirmed, and exclusions are
+            shown separately. These are text matches, so check the cited passage and any attachments
+            before relying on them.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {(Object.keys(scopeStatusLabels) as ScopeStatus[]).map((status) => {
+              const count = analysis.scopeAssessments.filter(
+                (item) => item.status === status,
+              ).length;
+              return (
+                <span
+                  key={status}
+                  className={`rounded-full border px-2.5 py-1 text-[9px] font-bold ${scopeStatusStyles[status]}`}
+                >
+                  {count} {scopeStatusLabels[status]}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          {analysis.scopeAssessments.map((item) => (
+            <article key={item.key} className="rounded-xl border border-[#e5e9e5] p-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <h4 className="text-[12px] font-semibold text-[#263640]">{item.label}</h4>
+                <span
+                  className={`rounded-full border px-2 py-1 text-[8px] font-extrabold uppercase tracking-wide ${scopeStatusStyles[item.status]}`}
+                >
+                  {scopeStatusLabels[item.status]}
+                </span>
+              </div>
+              {item.quote ? (
+                <p className="mt-2 text-[11px] leading-relaxed text-[#596771]">
+                  “{item.quote}”{item.page ? ` · p.${item.page}` : ""}
+                </p>
+              ) : (
+                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                  No matching wording was found in the extracted text.
+                </p>
+              )}
+              {item.quote && sourceFile ? (
+                <button
+                  type="button"
+                  onClick={() => showScopeEvidence(item)}
+                  className="mt-2 text-[10px] font-bold text-[#176b65] underline underline-offset-4"
+                >
+                  View source passage
+                </button>
+              ) : null}
+              {item.status !== "confirmed_included" ? (
+                <p className="mt-2 text-[10px] leading-relaxed text-[#596771]">{item.ask}</p>
+              ) : null}
+            </article>
+          ))}
+        </div>
+      </section>
 
       <section
         className="rounded-2xl border border-[#d9dfdc] bg-white p-5 shadow-[0_10px_28px_rgba(24,39,43,.045)] sm:p-6"

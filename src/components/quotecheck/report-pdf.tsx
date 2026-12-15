@@ -243,6 +243,39 @@ function ReportDocument({ analysis }: { analysis: Analysis }) {
           </Text>
         </View>
 
+        <Text style={styles.sectionTitle}>Scope coverage assessment</Text>
+        <Text style={styles.muted}>
+          Text-match classifications only. A topic mention is not a commitment; confirm the source
+          wording and any attachments.
+        </Text>
+        {analysis.scopeAssessments.map((item) => (
+          <View key={item.key} style={styles.finding}>
+            <Text style={styles.findingTitle}>
+              {item.label} ·{" "}
+              {
+                (
+                  {
+                    not_stated: "Not stated",
+                    explicitly_excluded: "Explicitly excluded",
+                    mentioned_unconfirmed: "Mentioned · inclusion unconfirmed",
+                    confirmed_included: "Confirmed included",
+                  } as const
+                )[item.status]
+              }
+            </Text>
+            {item.quote ? (
+              <Text style={styles.quote}>
+                “{item.quote}”{item.page ? ` · page ${item.page}` : ""}
+              </Text>
+            ) : (
+              <Text style={styles.muted}>No matching wording found in extracted text.</Text>
+            )}
+            {item.status !== "confirmed_included" ? (
+              <Text style={styles.question}>Clarify: {item.ask}</Text>
+            ) : null}
+          </View>
+        ))}
+
         <Text style={styles.sectionTitle}>Investigation findings</Text>
         {findings.length ? (
           findings.map((finding) => <FindingBlock key={finding.id} finding={finding} />)

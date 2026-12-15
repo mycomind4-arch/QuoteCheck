@@ -1,5 +1,5 @@
 import { buildRows } from "./classify";
-import { analyzeText, detectMeta } from "./findings";
+import { analyzeText, assessScope, detectMeta } from "./findings";
 import { buildLedger } from "./ledger";
 import { computeScore } from "./score";
 import type { Analysis, PageText } from "./types";
@@ -11,7 +11,8 @@ export function analyzePages(fileName: string, pages: PageText[]): Analysis {
   const meta = detectMeta(pages);
   const rows = buildRows(pages);
   const ledger = buildLedger(rows);
-  const findings = analyzeText(pages, meta.trade, ledger);
+  const scopeAssessments = assessScope(pages, meta.trade);
+  const findings = analyzeText(pages, meta.trade, ledger, scopeAssessments);
   const score = computeScore(findings, ledger);
 
   const totalText = pages.reduce((n, p) => n + p.lines.join("").length, 0);
@@ -26,5 +27,17 @@ export function analyzePages(fileName: string, pages: PageText[]): Analysis {
   );
 
   const questions = Array.from(new Set(findings.map((f) => f.ask).filter((q): q is string => !!q)));
-  return { fileName, pages, usedOcr, meta, rows, ledger, findings, questions, score, warnings };
+  return {
+    fileName,
+    pages,
+    usedOcr,
+    meta,
+    rows,
+    ledger,
+    findings,
+    scopeAssessments,
+    questions,
+    score,
+    warnings,
+  };
 }

@@ -3,10 +3,58 @@ import { buildRows } from "../classify";
 import { buildLedger } from "../ledger";
 import { analyzePages } from "../analyze";
 import { MAX_PDF_PAGES } from "../extract";
-import { detectMeta } from "../findings";
+import { assessScope, detectMeta } from "../findings";
 import type { PageText } from "../types";
 
 const page = (lines: string[]): PageText[] => [{ page: 1, lines, ocr: false }];
+
+describe("four-state scope classification", () => {
+  const assessCleanup = (line: string) =>
+    assessScope(page([line]), "roofing").find((item) => item.key === "cleanup");
+
+  it("marks a topic not stated when no matching wording exists", () => {
+    expect(assessCleanup("Complete roof replacement and new shingles.")?.status).toBe("not_stated");
+  });
+
+  it("marks an explicit carve-out as excluded and preserves its source passage", () => {
+    expect(assessCleanup("Cleanup and debris removal are not included.")).toMatchObject({
+      status: "explicitly_excluded",
+      quote: "Cleanup and debris removal are not included.",
+      page: 1,
+    });
+  });
+
+  it("does not treat a mere mention as proof of inclusion", () => {
+    expect(
+      assessCleanup("Cleanup and debris removal will be discussed at the site walk.")?.status,
+    ).toBe("mentioned_unconfirmed");
+  });
+
+  it("requires explicit inclusion wording to confirm coverage", () => {
+    expect(assessCleanup("Cleanup and debris removal are included in this price.")?.status).toBe(
+      "confirmed_included",
+    );
+  });
+
+  it("does not mistake owner-supplied work for contractor-included work", () => {
+    expect(
+      assessCleanup("Cleanup and debris removal will be provided by the homeowner.")?.status,
+    ).toBe("explicitly_excluded");
+  });
+
+  it("does not resolve contradictory inclusion and exclusion statements silently", () => {
+    const assessment = assessScope(
+      page([
+        "Cleanup and debris removal are not included.",
+        "Cleanup and debris removal are included in the final price.",
+      ]),
+      "roofing",
+    ).find((item) => item.key === "cleanup");
+    expect(assessment?.status).toBe("mentioned_unconfirmed");
+    expect(assessment?.quote).toContain("not included");
+    expect(assessment?.quote).toContain("included in the final price");
+  });
+});
 
 describe("PDF processing limits", () => {
   it("caps a single PDF at a browser-safe 200 pages", () => {

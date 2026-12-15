@@ -31,10 +31,12 @@ describe("bid comparison exclusion parity", () => {
     expect(comparison.sameTrade).toBe(true);
     expect(
       comparison.rows.some(
-        (row) => row.cells[0]?.state === "excluded" && row.cells[1]?.state === "addressed",
+        (row) =>
+          row.cells[0]?.state === "explicitly_excluded" &&
+          row.cells[1]?.state === "confirmed_included",
       ),
     ).toBe(true);
-    expect(comparison.insights.join(" ")).toMatch(/missing or explicitly excluded|scope item/i);
+    expect(comparison.insights.join(" ")).toMatch(/scope topic|scope item/i);
   });
 
   it("does not rank quotes from different trades", () => {

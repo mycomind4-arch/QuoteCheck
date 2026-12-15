@@ -256,8 +256,9 @@ export function QuoteInput() {
               <div className="border-b border-border px-4 py-3">
                 <h3 className="text-sm font-semibold">Where the quotes differ</h3>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Explicit exclusions and topics not found in a quote are shown separately. “Not
-                  flagged” does not confirm that work is included.
+                  Each topic is classified as not stated, explicitly excluded, mentioned without
+                  confirmed inclusion, or confirmed included. These are text matches, not a legal
+                  review.
                 </p>
               </div>
               <table className="w-full min-w-[620px] text-left text-xs">
@@ -282,21 +283,30 @@ export function QuoteInput() {
                           key={`${row.key}-${index}`}
                           className="max-w-[280px] px-4 py-3 align-top"
                         >
-                          {cell.state === "excluded" ? (
-                            <span className="font-semibold text-destructive">
-                              Explicitly excluded
-                            </span>
-                          ) : cell.state === "missing" ? (
-                            <span className="font-semibold text-amber-700">Not mentioned</span>
-                          ) : (
-                            <span className="text-muted-foreground">
-                              Not flagged — verify in quote
-                            </span>
-                          )}
-                          {cell.finding?.quote ? (
+                          <span
+                            className={`font-semibold ${
+                              cell.state === "explicitly_excluded"
+                                ? "text-destructive"
+                                : cell.state === "confirmed_included"
+                                  ? "text-emerald-700"
+                                  : cell.state === "mentioned_unconfirmed"
+                                    ? "text-amber-700"
+                                    : "text-muted-foreground"
+                            }`}
+                          >
+                            {
+                              {
+                                not_stated: "Not stated",
+                                explicitly_excluded: "Explicitly excluded",
+                                mentioned_unconfirmed: "Mentioned · inclusion unconfirmed",
+                                confirmed_included: "Confirmed included",
+                              }[cell.state]
+                            }
+                          </span>
+                          {cell.assessment?.quote ? (
                             <p className="mt-1 line-clamp-3 text-muted-foreground">
-                              “{cell.finding.quote}”
-                              {cell.finding.page ? ` · p.${cell.finding.page}` : ""}
+                              “{cell.assessment.quote}”
+                              {cell.assessment.page ? ` · p.${cell.assessment.page}` : ""}
                             </p>
                           ) : null}
                         </td>

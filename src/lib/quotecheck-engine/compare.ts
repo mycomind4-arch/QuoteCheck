@@ -3,14 +3,17 @@
  * compare explicit exclusions and topics that the document does not mention, without
  * pretending that an unflagged topic is confirmed as included.
  */
-import type { Analysis, Finding } from "./types";
+import type { Analysis, Finding, ScopeStatus } from "./types";
 
 export interface CompareRow {
   key: string;
   label: string;
-  /** Per-quote document status. "addressed" means no matching gap/exclusion was detected,
-   * not that the work is proven to be included. The UI must label it "Not flagged". */
-  cells: { state: "addressed" | "missing" | "excluded"; finding?: Finding }[];
+  /** Four-state scope status, derived from matching quote wording. */
+  cells: {
+    state: ScopeStatus;
+    assessment?: Analysis["scopeAssessments"][number];
+    finding?: Finding;
+  }[];
 }
 
 export interface BidSummary {
@@ -41,15 +44,6 @@ export interface Comparison {
 const totalOf = (a: Analysis) => a.ledger.printedTotalCents ?? a.ledger.calculatedTotalCents;
 const nameOf = (a: Analysis, i: number) =>
   a.meta.vendor ?? a.fileName.replace(/\.pdf$/i, "") ?? `Quote ${i + 1}`;
-
-function topicFromFinding(finding: Finding): string | null {
-  if (finding.kind === "scope_gap") return finding.title.replace(/^Not mentioned:\s*/i, "").trim();
-  if (finding.kind === "exclusion") {
-    const topic = finding.title.replace(/^(?:Excluded|Carve-out):\s*/i, "").trim();
-    return topic || finding.quote?.trim() || null;
-  }
-  return null;
-}
 
 function topicKey(topic: string): string {
   return topic
@@ -88,31 +82,18 @@ export function compareQuotes(analyses: Analysis[]): Comparison {
     };
   }
 
-  // Preserve the actual finding behind each topic so the matrix can show its source/page.
+  // Compare each known scope topic using the same four-state classification as the report.
   const topics = new Map<string, string>();
   for (const analysis of analyses) {
-    for (const finding of analysis.findings) {
-      const topic = topicFromFinding(finding);
-      if (!topic) continue;
-      const key = topicKey(topic);
-      if (key) topics.set(key, topic);
-    }
+    for (const item of analysis.scopeAssessments) topics.set(item.key, item.label);
   }
 
   const rows: CompareRow[] = [];
   for (const [key, label] of topics) {
     const cells = analyses.map((analysis) => {
-      const finding = analysis.findings.find((candidate) => {
-        const topic = topicFromFinding(candidate);
-        return topic !== null && topicKey(topic) === key;
-      });
-      if (!finding) return { state: "addressed" as const };
-      return {
-        state: finding.kind === "exclusion" ? ("excluded" as const) : ("missing" as const),
-        finding,
-      };
+      const assessment = analysis.scopeAssessments.find((item) => item.key === key);
+      return { state: assessment?.status ?? ("not_stated" as ScopeStatus), assessment };
     });
-    // Show only differences; a "not flagged" cell is not proof of inclusion.
     if (new Set(cells.map((cell) => cell.state)).size > 1) rows.push({ key, label, cells });
   }
 
@@ -120,7 +101,7 @@ export function compareQuotes(analyses: Analysis[]): Comparison {
   rows.sort((a, b) => {
     const rank = (row: CompareRow) =>
       Math.min(
-        ...row.cells.map((cell) => (cell.finding ? severityRank[cell.finding.severity] : 5)),
+        ...row.cells.map((cell) => (cell.assessment ? severityRank[cell.assessment.severity] : 5)),
       );
     return rank(a) - rank(b);
   });
@@ -150,10 +131,12 @@ export function compareQuotes(analyses: Analysis[]): Comparison {
     const low = bids[lowestStickerIdx];
     const otherBids = bids.filter((_, index) => index !== lowestStickerIdx);
     const lowUnclear = rows.filter((row) =>
-      ["missing", "excluded"].includes(row.cells[lowestStickerIdx]?.state ?? ""),
+      ["not_stated", "explicitly_excluded", "mentioned_unconfirmed"].includes(
+        row.cells[lowestStickerIdx]?.state ?? "",
+      ),
     );
     const lowHasExplicitExclusion = rows.some(
-      (row) => row.cells[lowestStickerIdx]?.state === "excluded",
+      (row) => row.cells[lowestStickerIdx]?.state === "explicitly_excluded",
     );
     if (
       lowHasExplicitExclusion ||
@@ -162,7 +145,7 @@ export function compareQuotes(analyses: Analysis[]): Comparison {
     ) {
       trapIdx = lowestStickerIdx;
       insights.push(
-        `${low.name} has the lowest listed total, but its quote has ${lowUnclear.length} scope item${lowUnclear.length === 1 ? "" : "s"} flagged as missing or explicitly excluded. These are clarification points, not proof of extra cost; ask for written confirmation before comparing totals.`,
+        `${low.name} has the lowest listed total, but ${lowUnclear.length} scope topic${lowUnclear.length === 1 ? "" : "s"} remain unstated, excluded, or unconfirmed. These are clarification points, not proof of extra cost; ask for written confirmation before comparing totals.`,
       );
     }
     if (low.critical > 0)

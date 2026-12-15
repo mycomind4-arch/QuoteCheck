@@ -110,6 +110,20 @@ export interface PageText {
   ocr: boolean;
 }
 
+export type ScopeStatus =
+  "not_stated" | "explicitly_excluded" | "mentioned_unconfirmed" | "confirmed_included";
+
+export interface ScopeAssessment {
+  key: string;
+  label: string;
+  status: ScopeStatus;
+  severity: Severity;
+  why: string;
+  ask: string;
+  quote?: string;
+  page?: number;
+}
+
 export interface Analysis {
   fileName: string;
   pages: PageText[];
@@ -118,6 +132,7 @@ export interface Analysis {
   rows: LedgerRow[];
   ledger: LedgerResult;
   findings: Finding[];
+  scopeAssessments: ScopeAssessment[];
   questions: string[];
   score: TrustScore;
   warnings: string[];
