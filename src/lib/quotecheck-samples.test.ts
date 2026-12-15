@@ -14,8 +14,23 @@ describe("Quote limits and sample arithmetic", () => {
     expect(validateFiles([{ name: "quote.PDF" }])).toBeNull();
     expect(validateFiles([{ name: "quote.jpg" }])).toBe("Please choose PDF files only.");
   });
-  it("ties the Apex double count to the sample amounts", () => {
-    expect(samples.find((sample) => sample.id === "apex")?.total).toBe(1840 + 7320 + 1840 + 1840);
-    expect(12840 - (1840 + 7320 + 1840)).toBe(1840);
+  it("shows the same reconciled Apex total produced by the analysis engine", () => {
+    const apex = samples.find((sample) => sample.id === "apex");
+    expect(apex?.total).toBe(17550.19);
+    expect(apex?.analysis.ledger.reconciliations.every((item) => item.status !== "mismatch")).toBe(
+      true,
+    );
+    expect(apex?.findingCount).toBeGreaterThan(0);
+  });
+
+  it("builds every sample report from the real quote analysis pipeline", () => {
+    expect(samples).toHaveLength(6);
+    for (const sample of samples) {
+      expect(sample.analysis.meta.vendor).toBeTruthy();
+      expect(sample.analysis.rows.length).toBeGreaterThan(0);
+      expect(sample.analysis.score.value).toBeGreaterThanOrEqual(0);
+      expect(sample.analysis.score.value).toBeLessThanOrEqual(100);
+      expect(sample.total).toBeGreaterThan(0);
+    }
   });
 });

@@ -2,6 +2,8 @@ import { ArrowUpRight, Check, FileText, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { type Sample } from "@/lib/quotecheck-samples";
+import { compareQuotes } from "@/lib/quotecheck-engine/compare";
+import { LiveAnalysisReport } from "@/components/quotecheck/live-analysis-report";
 
 export function LogoMark({ size = 40 }: { size?: number }) {
   return (
@@ -137,6 +139,14 @@ export function ReportPreview({ onOpen }: { onOpen: () => void }) {
   );
 }
 export function ReportDialog({ selected, onClose }: { selected: Sample[]; onClose: () => void }) {
+  const comparison =
+    selected.length > 1 ? compareQuotes(selected.map((sample) => sample.analysis)) : null;
+  const ranked = comparison?.sameTrade
+    ? [...comparison.bids].sort(
+        (a, b) => b.score - a.score || a.critical - b.critical || a.totalCents - b.totalCents,
+      )
+    : [];
+
   return (
     <Dialog
       open={selected.length > 0}
@@ -144,43 +154,104 @@ export function ReportDialog({ selected, onClose }: { selected: Sample[]; onClos
         if (!open) onClose();
       }}
     >
-      <DialogContent className="report-dialog max-w-5xl">
-        <DialogTitle className="font-display text-3xl">
-          {selected.length > 1
-            ? "Compare the roofing bids"
-            : `${selected[0]?.name ?? "Sample"} · quote review`}
-        </DialogTitle>
-        <DialogDescription>
-          Illustrative sample reports · exact wording, page references, and questions to ask.
-        </DialogDescription>
-        <div className={`report-columns ${selected.length > 1 ? "comparison" : ""}`}>
-          {selected.map((sample) => (
-            <article key={sample.id}>
-              <div className="border-b border-border pb-5">
-                <span className="eyebrow">{sample.trade}</span>
-                <h3 className="mt-2 font-display text-2xl">{sample.name}</h3>
-                <p className="my-2 text-sm text-muted-foreground">{sample.scope}</p>
-                <strong className="font-mono text-2xl">
-                  ${sample.total.toLocaleString("en-US")}
-                </strong>
-                <span className="ml-3 text-xs text-primary">{sample.findings.length} findings</span>
-              </div>
-              {sample.findings.map((finding, index) => (
-                <section className="finding" key={finding.title}>
-                  <span className="finding-number">0{index + 1}</span>
-                  <div>
-                    <h4>{finding.title}</h4>
-                    <blockquote>
-                      “{finding.quote}” <span>p.{finding.page}</span>
-                    </blockquote>
-                    <p>
-                      <strong>Ask your contractor</strong>
-                      {finding.question}
-                    </p>
-                  </div>
-                </section>
-              ))}
-            </article>
+      <DialogContent className="report-dialog max-w-6xl p-0">
+        <div className="border-b border-[rgba(120,150,255,.16)] px-5 pb-5 pt-6 sm:px-7">
+          <DialogTitle className="font-display text-3xl text-white">
+            {selected.length > 1
+              ? "Compare the sample quotes"
+              : `${selected[0]?.name ?? "Sample"} · quote review`}
+          </DialogTitle>
+          <DialogDescription className="mt-2 text-[#aeb9d4]">
+            Fictional sample documents, analyzed by the same QuoteCheck engine used for uploaded
+            quotes.
+          </DialogDescription>
+          <p className="mt-2 text-[10px] leading-relaxed text-[#7888ad]">
+            These are reconstructed example quotes, not actual contractor documents. Findings,
+            totals, scores, line-item reconciliation, and scope checks below are generated from
+            their sample text. Page references refer to the sample document text; no original PDF is
+            attached.
+          </p>
+        </div>
+
+        <div className="space-y-8 px-3 py-4 sm:px-6 sm:py-6">
+          {comparison ? (
+            comparison.sameTrade ? (
+              <section className="rounded-2xl border border-sky-400/30 bg-[#0b1628] p-5 sm:p-6">
+                <p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-sky-300">
+                  Comparison summary
+                </p>
+                <h3 className="mt-2 font-display text-2xl text-white">
+                  {comparison.bids[comparison.bestValueIdx]?.name ?? "Quote comparison"}
+                </h3>
+                <p className="mt-2 text-[12px] leading-relaxed text-slate-300">
+                  {comparison.headline} This identifies the clearest written quote in these
+                  examples, not the best contractor or guaranteed project value.
+                </p>
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  {ranked.map((bid, index) => (
+                    <div
+                      key={bid.index}
+                      className="rounded-xl border border-slate-700/70 bg-[#080f1d] p-4"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[9px] font-bold uppercase tracking-wide text-slate-400">
+                          Rank #{index + 1}
+                        </span>
+                        {bid.index === comparison.lowestStickerIdx ? (
+                          <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-[8px] font-bold uppercase text-emerald-300">
+                            Lowest price
+                          </span>
+                        ) : null}
+                      </div>
+                      <h4 className="mt-2 text-sm font-semibold text-white">{bid.name}</h4>
+                      <p className="mt-2 font-mono text-xl text-slate-100">
+                        {(bid.totalCents / 100).toLocaleString("en-US", {
+                          style: "currency",
+                          currency: "USD",
+                        })}
+                      </p>
+                      <p className="mt-2 text-[10px] text-slate-400">
+                        Quote clarity <strong className="text-sky-200">{bid.score}/100</strong>
+                      </p>
+                      <p className="mt-1 text-[10px] text-slate-500">
+                        {bid.critical} critical · {bid.high} high-priority · {bid.gaps} scope gaps
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                {comparison.insights.map((insight) => (
+                  <p
+                    key={insight}
+                    className="mt-3 rounded-lg border border-amber-400/20 bg-amber-950/20 px-3 py-2 text-[11px] leading-relaxed text-amber-100"
+                  >
+                    {insight}
+                  </p>
+                ))}
+              </section>
+            ) : (
+              <p className="rounded-xl border border-amber-400/30 bg-amber-950/20 p-4 text-sm text-amber-100">
+                {comparison.headline}
+              </p>
+            )
+          ) : null}
+
+          {selected.map((sample, index) => (
+            <section
+              key={sample.id}
+              className="border-t border-[rgba(120,150,255,.18)] pt-5 first:border-0 first:pt-0"
+            >
+              {selected.length > 1 ? (
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <p className="text-[9px] font-extrabold uppercase tracking-[.16em] text-sky-300">
+                    Full quote review · {sample.trade} · {index + 1} of {selected.length}
+                  </p>
+                  <span className="text-[10px] font-mono text-slate-500">
+                    {sample.total.toLocaleString("en-US", { style: "currency", currency: "USD" })}
+                  </span>
+                </div>
+              ) : null}
+              <LiveAnalysisReport analysis={sample.analysis} sampleMode />
+            </section>
           ))}
         </div>
       </DialogContent>

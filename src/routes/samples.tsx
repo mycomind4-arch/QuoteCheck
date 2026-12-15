@@ -38,9 +38,7 @@ function SamplesPage() {
               <strong className="font-mono text-xl text-ink">
                 ${sample.total.toLocaleString("en-US")}
               </strong>
-              <span className="text-xs text-ink-mute">
-                {sample.findings.length} illustrative findings
-              </span>
+              <span className="text-xs text-ink-mute">{sample.findingCount} items to review</span>
             </div>
             <Button className="mt-4" variant="outline" onClick={() => setSelected([sample])}>
               Open sample report <ArrowUpRight className="ml-2 h-4 w-4" />

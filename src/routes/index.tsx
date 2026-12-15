@@ -252,7 +252,10 @@ function Index() {
                 </li>
               </ul>
             </div>
-            <HeroReport onOpen={() => openSample("apex")} />
+            <HeroReport
+              onOpen={() => openSample("apex")}
+              analysis={samples.find((sample) => sample.id === "apex")!.analysis}
+            />
           </div>
         </section>
         <section className="feature-strip page-width" aria-label="What QuoteCheck does">
@@ -352,7 +355,7 @@ function Index() {
                   <p>{sample.scope}</p>
                   <div className="sample-price">
                     <span>${sample.total.toLocaleString("en-US")}</span>
-                    <span>{sample.findings.length} findings</span>
+                    <span>{sample.findingCount} items to review</span>
                   </div>
                   <Button
                     variant="ghost"

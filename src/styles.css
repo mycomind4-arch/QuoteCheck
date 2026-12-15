@@ -1900,11 +1900,32 @@ h2 {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #1fa861;
   color: #fff;
   display: grid;
   place-items: center;
   flex: none;
+}
+.hr-findings li .hr-finding-alert {
+  background: #e9364e;
+}
+.hr-findings li .hr-finding-neutral {
+  background: #1fa861;
+}
+.hr-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-top: 17px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(30, 45, 80, 0.14);
+  color: #55607d;
+  font-size: 10px;
+}
+.hr-foot strong {
+  color: #17213e;
+  font-family: var(--font-mono);
+  font-size: 13px;
 }
 .hero-callout {
   position: absolute;
