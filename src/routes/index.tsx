@@ -181,30 +181,40 @@ function Index() {
               <span /> THE SECOND OPINION ON EVERY CONTRACTOR QUOTE
             </span>
             <h1>
-              The number on
-              <br className="desktop-break" /> the quote is
+              Before you sign,
               <br />
-              <em>
-                never the
-                <br /> whole story.
-              </em>
+              know what the quote
+              <br />
+              <em>leaves out.</em>
             </h1>
             <p>
-              Drop in a contractor estimate. QuoteCheck re-adds every line, finds what was quietly
-              left out, and writes the questions to ask before you sign.
+              Get a second read before you commit. QuoteCheck checks the math, surfaces unclear
+              scope and exclusions, and turns the fine print into specific questions for your
+              contractor.
             </p>
+            <ul className="hero-benefits" aria-label="What QuoteCheck does">
+              <li>
+                <Check size={15} /> Reconcile line items and totals
+              </li>
+              <li>
+                <Check size={15} /> Surface scope gaps and allowances
+              </li>
+              <li>
+                <Check size={15} /> Get evidence-linked questions to ask
+              </li>
+            </ul>
             <div className="hero-actions">
-              <Button size="lg" onClick={() => openSample("apex")}>
-                See a sample report <ArrowUpRight />
-              </Button>
-              <Button size="lg" variant="outline" asChild>
+              <Button size="lg" asChild>
                 <a href="#check-quote">
-                  Check my quote <ArrowRight />
+                  Analyze my quote <ArrowRight />
                 </a>
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => openSample("apex")}>
+                Explore a sample report <ArrowUpRight />
               </Button>
             </div>
             <span className="privacy">
-              <LockKeyhole size={13} /> Your quote stays on your device. No AI service is used.
+              <LockKeyhole size={13} /> Private by design. Your PDF is analyzed on this device.
             </span>
           </div>
           <ReportPreview onOpen={() => openSample("apex")} />
@@ -224,24 +234,24 @@ function Index() {
             </div>
             <div>
               <span className="stat-value">
-                100<em>%</em>
+                4 <em>bids at once</em>
                 <ShieldCheck size={23} />
               </span>
               <p>
-                Of sample findings cite the exact
+                Compare prices, detected issues,
                 <br />
-                wording and page. Check every one.
+                and scope across multiple quotes.
               </p>
             </div>
             <div>
               <span className="stat-value">
-                {sampleFlagCount} <em>findings</em>
+                {sampleFlagCount} <em>examples</em>
                 <Pencil size={23} />
               </span>
               <p>
-                Across six illustrative quotes.
+                Explore illustrative findings
                 <br />
-                Small print. Big differences.
+                from six sample quotes.
               </p>
             </div>
           </div>
