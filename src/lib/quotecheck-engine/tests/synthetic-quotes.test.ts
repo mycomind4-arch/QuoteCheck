@@ -49,6 +49,13 @@ describe("10 synthetic PDF quote QA", () => {
 
     expect(analyses).toHaveLength(10);
     expect(analyses.every((result) => result.pages.length > 0)).toBe(true);
+    // A clean, reconciled quote should not be graded like one with a critical
+    // front-loaded payment merely because routine scope details are unstated.
+    expect(analyses[0]!.score.value).toBeGreaterThanOrEqual(82);
+    expect(analyses[4]!.score.value).toBeLessThan(analyses[0]!.score.value - 10);
+    expect(
+      analyses[4]!.score.breakdown.some((item) => item.label.includes("critical-severity")),
+    ).toBe(true);
     expect(analyses.every((result) => result.rows.length > 0)).toBe(true);
     expect(
       analyses[1]?.findings.some((finding) => finding.title.includes("Possible duplicate charge")),

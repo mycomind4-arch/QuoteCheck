@@ -76,6 +76,26 @@ describe("real contractor PDF layout regressions", () => {
     });
   });
 
+  it("grades arithmetic mismatches relative to quote size, not a flat dollar threshold", () => {
+    const analysis = analyzePages(
+      "quote.pdf",
+      page([
+        "Water heater  $1,850.00",
+        "Expansion tank  $190.00",
+        "Piping and fittings  $260.00",
+        "Labor  $950.00",
+        "Permit  $125.00",
+        "Subtotal  $3,375.00",
+        "Sales tax  $180.00",
+        "Project Total  $3,755.00",
+      ]),
+    );
+    const mismatch = analysis.findings.find(
+      (item) => item.kind === "math" && item.title.includes("does not reconcile"),
+    );
+    expect(mismatch?.severity).toBe("high");
+  });
+
   it("does not flag an ordinary quote expiry clause as an at-will price change", () => {
     const analysis = analyzePages(
       "quote.pdf",

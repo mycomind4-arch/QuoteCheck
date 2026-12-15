@@ -74,7 +74,7 @@ export function buildUserPrompt(a: Analysis): string {
     .join("\n");
 
   return `TRADE (software-detected): ${a.meta.tradeLabel}
-SOFTWARE VERDICT: trust score ${a.score.value}/100 (grade ${a.score.grade}). Totals, subtotals, tax and payment schedule were verified by software.
+SOFTWARE CHECKS: quote clarity score ${a.score.value}/100 (grade ${a.score.grade}). The local engine attempted arithmetic reconciliation on extracted amounts; extraction and classification can be incomplete.
 
 ALREADY_FOUND:
 ${found || "(nothing)"}

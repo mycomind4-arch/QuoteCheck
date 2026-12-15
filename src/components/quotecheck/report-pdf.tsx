@@ -188,7 +188,7 @@ function ReportDocument({ analysis }: { analysis: Analysis }) {
         </Text>
 
         <View style={styles.summary}>
-          <Text style={styles.eyebrow}>QuoteCheck trust score</Text>
+          <Text style={styles.eyebrow}>QuoteCheck quote clarity score</Text>
           <Text
             style={{ fontSize: 42, fontFamily: "Helvetica-Bold", marginTop: 5, color: "#172f3a" }}
           >

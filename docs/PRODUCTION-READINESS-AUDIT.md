@@ -221,3 +221,19 @@ Architecture decision still required:
 6. Beta, fix, and release.
 
 **Release rule:** QuoteCheck 1.0 is not "finished" until the customer-facing claims are evidence-backed, accounts and data are secure, operational recovery is demonstrated, and the real production deployment passes the same critical tests as the local build.
+
+## 2026-12-14 — first score-calibration pass
+
+The original severity-only model penalized every missing trade checklist item almost as heavily as a documented contractual risk. In the ten synthetic fixtures, that put even the clean, arithmetically reconciled HVAC quote at 54/D, while an 80% signing-payment quote scored 58/D. This did not communicate risk proportionately.
+
+Changes made locally for review:
+- Renamed the metric from **trust score** to **quote clarity score**. It measures the document and detected issues; it is not a contractor trustworthiness, workmanship, honesty, or price-fairness rating.
+- Split scoring into documented risk findings and unstated scope items. Scope gaps now have smaller weights and a separate cap; the report explicitly says “not mentioned” is uncertainty, not proof of exclusion.
+- Adjusted grade bands to A 90+, B 82–89, C 68–81, D 52–67, F below 52.
+- Classified arithmetic mismatches using both dollar size and percentage of the quote instead of a flat dollar-only threshold. A $200 mismatch on a $3,755 quote is now high, not critical.
+- Removed broad claims that most states share one deposit cap; deposit guidance now says rules vary by jurisdiction and project type.
+- Updated report and PDF score labels and the AI-review prompt so the model does not describe the metric as contractor trust or claim arithmetic was fully verified.
+
+Re-running the ten fictional fixtures produced scores from 68 to 88. The clean HVAC quote moved to 87/B; the 80%-up-front electrical quote moved to 70/C; the $200 plumbing mismatch moved to 79/C. This is a better separation, but remains a heuristic calibration exercise—not a validated model. Do not market scores as probabilities or contractor ratings.
+
+Remaining Gate 1 work: represent each scope expectation explicitly as **not stated**, **explicitly excluded**, **mentioned but inclusion unconfirmed**, or **confirmed included**; add independently reviewed real-world fixtures; measure false-positive and false-negative rates; review state-specific legal language; and test extraction errors/OCR confidence against the original PDFs.

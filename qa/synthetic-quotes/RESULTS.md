@@ -2,27 +2,30 @@
 
 Run date: 2026-12-12 (local)
 
-## Result
+## Result — revised quote-clarity calibration (2026-12-14)
 
 - 10 synthetic PDF documents were parsed with PDF.js and processed by the production QuoteCheck analysis engine.
 - All 10 produced itemized ledger rows and analysis results.
 - The comparison engine processed the set in the app's supported batch sizes: 4, 4, and 2.
 - The 10-document regression test passes.
+- The revised score separates documented risks from scope details that are simply not stated. Missing scope information is treated as uncertainty, not as proof of exclusion or misconduct.
 
-## Scenarios exercised
+## Revised synthetic scores
 
-| # | Synthetic quote | Total recognized | Score | Main result |
-|---:|---|---:|---:|---|
-| 1 | Northstar HVAC | $9,600.00 | 54 / D | Clean arithmetic; scope gaps surfaced |
-| 2 | Summit Roofing | $7,950.00 | 58 / D | Possible duplicate $425 flashing charge flagged |
-| 3 | ClearFlow Plumbing | $3,755.00 | 44 / F | $200 project-total arithmetic mismatch flagged |
-| 4 | Harbor Home Remodeling | $6,700.00 | 57 / D | Allowance, vague catch-all, and uncontrolled change-order pricing flagged |
-| 5 | Voltline Electric | $4,800.00 | 58 / D | 80% signing payment flagged as critical |
-| 6 | ColorCraft Painting | $6,370.00 | 51 / D | Explicit scope exclusions and extra-charge carve-outs flagged |
-| 7 | Pacific Floor & Tile | $8,400.00 | 58 / D | Quantity/unit-price quote layout parsed; scope gaps surfaced |
-| 8 | GreenPath Landscaping | $7,900.00 | 54 / D | Verbal change-order / prevailing-rate language flagged |
-| 9 | ClearView Window & Door | $6,640.00 | 57 / D | Installation warranty and trim exclusions flagged |
-| 10 | Evergreen Property Services | $4,259.64 calculated | 64 / C | Missing printed project total flagged |
+| # | Synthetic quote | Revised score | Grade | Main result |
+|---:|---|---:|:---:|---|
+| 1 | Northstar HVAC | 87 | B | Clean arithmetic; several scope questions remain |
+| 2 | Summit Roofing | 84 | B | Possible duplicate $425 flashing charge flagged |
+| 3 | ClearFlow Plumbing | 79 | C | $200 mismatch on a $3,755 quote flagged as high severity |
+| 4 | Harbor Home Remodeling | 77 | C | Allowance, vague catch-all, and uncontrolled change-order pricing flagged |
+| 5 | Voltline Electric | 70 | C | 80% signing payment flagged as critical |
+| 6 | ColorCraft Painting | 68 | C | Explicit scope exclusions and extra-charge carve-outs flagged |
+| 7 | Pacific Floor & Tile | 88 | B | Quantity/unit-price quote layout parsed; scope questions surfaced |
+| 8 | GreenPath Landscaping | 77 | C | Verbal change-order / prevailing-rate language flagged |
+| 9 | ClearView Window & Door | 72 | C | Installation warranty and trim exclusions flagged |
+| 10 | Evergreen Property Services | 83 | B | Missing printed project total flagged |
+
+These are heuristic demonstration scores on fictional documents, not field accuracy, contractor ratings, or validated probabilities. The ten fixtures are too small and synthetic to establish predictive accuracy. The three comparison batches cover different trades, so their relative prices and rankings are not meaningful bid recommendations.
 
 ## Fixes added during testing
 
@@ -41,4 +44,4 @@ Run date: 2026-12-12 (local)
 
 ## Interpretation notes
 
-All vendors, amounts, and documents are fictional QA data. Scores reflect QuoteCheck's current rules and should not be interpreted as real contractor ratings. The three comparison batches are a comparison-engine smoke test; because the fixtures cover different trades, their relative prices and rankings are not meaningful bid recommendations. Real bid comparisons should use quotes for the same project and scope.
+All vendors, amounts, and documents are fictional QA data. Scores reflect QuoteCheck's current rules and should not be interpreted as real contractor ratings. Real bid comparisons should use quotes for the same project and scope.

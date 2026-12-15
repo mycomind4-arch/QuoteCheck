@@ -482,10 +482,10 @@ export function LiveAnalysisReport({
           <ScoreMark value={analysis.score.value} grade={analysis.score.grade} />
           <div className="sm:text-center">
             <p className="text-[9px] font-extrabold uppercase tracking-[.16em] text-slate-500">
-              Quote trust score
+              Quote clarity score
             </p>
             <p className="mt-1 text-[12px] font-semibold text-[#34464c]">
-              A reading of the document, not a contractor rating
+              Document clarity and detected risk — not a contractor rating
             </p>
           </div>
         </div>
@@ -497,9 +497,10 @@ export function LiveAnalysisReport({
             {analysis.score.verdict}
           </h3>
           <p className="mt-3 max-w-3xl text-[13px] leading-[1.8] text-[#596a70]">
-            This report separates document-backed findings from items that need clarification. Open
-            each finding to review the source wording, understand why it matters, and copy a
-            question for the contractor.
+            This score weighs documented risks more heavily than missing details. A scope item
+            marked “not mentioned” is an unanswered question, not proof that the work is excluded.
+            Open each finding to review its source wording, understand why it matters, and ask for
+            written confirmation.
           </p>
           <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-[#e5e9e5] pt-5 sm:grid-cols-3 lg:grid-cols-6">
             <div>
@@ -586,7 +587,7 @@ export function LiveAnalysisReport({
                     </div>
                   ))}
                   <div className="flex items-center justify-between gap-3 border-t border-[#e1e8e3] pt-2 text-[11px] font-extrabold text-[#263640]">
-                    <span>Final quote trust score</span>
+                    <span>Final quote clarity score</span>
                     <span className="font-mono">{analysis.score.value}/100</span>
                   </div>
                 </div>

@@ -384,10 +384,10 @@ function detectPaymentTerms(ledger: LedgerResult): Finding[] {
         kind: "payment_term",
         severity: "critical",
         title: `Up-front payment is ${pct.toFixed(0)}% of the total`,
-        why: "Most states cap home-improvement deposits (often 10% or $1,000, whichever is less). A large first payment leaves you exposed if work stalls.",
+        why: "A large first payment shifts substantial financial risk to you before the work is completed. Deposit limits vary by state and project type.",
         quote: clip(first.evidence.text),
         page: first.evidence.page,
-        ask: "Can the first payment be reduced and the rest tied to completed milestones?",
+        ask: "What deposit limit applies to this project in my state, and can the remaining payments be tied to completed milestones?",
         exposureCents: first.cents,
       });
     } else if (pct > 33) {
@@ -396,7 +396,7 @@ function detectPaymentTerms(ledger: LedgerResult): Finding[] {
         kind: "payment_term",
         severity: "high",
         title: `First payment is ${pct.toFixed(0)}% of the total`,
-        why: "A first payment above roughly a third front-loads your risk. Many states limit deposits well below this.",
+        why: "A first payment above roughly a third front-loads your financial risk. The legal limit depends on the state and project type.",
         quote: clip(first.evidence.text),
         page: first.evidence.page,
         ask: "What is the legal deposit limit in my state, and can this be reduced?",
@@ -408,7 +408,7 @@ function detectPaymentTerms(ledger: LedgerResult): Finding[] {
         kind: "payment_term",
         severity: "low",
         title: `Deposit is ${pct.toFixed(0)}% of the total`,
-        why: "Check your state's deposit cap; many cap home-improvement deposits at about 10%.",
+        why: "Check the deposit limit that applies to this project in your state; rules vary by jurisdiction and project type.",
         quote: clip(first.evidence.text),
         page: first.evidence.page,
       });
@@ -520,10 +520,17 @@ function mathFindings(ledger: LedgerResult): Finding[] {
         : over < 0
           ? "state a higher figure than the rows actually add up to"
           : "state a lower figure than the rows actually add up to";
+    const referenceTotal = Math.max(0, ledger.printedTotalCents ?? ledger.calculatedTotalCents);
+    const severity =
+      abs >= Math.max(100_000, referenceTotal * 0.05)
+        ? "critical"
+        : abs >= Math.max(10_000, referenceTotal * 0.01)
+          ? "high"
+          : "medium";
     out.push({
       id: id("math"),
       kind: "math",
-      severity: abs >= 10000 ? "critical" : abs >= 1000 ? "high" : "medium",
+      severity,
       title: `${r.label} does not reconcile (${fmt(abs)} off)`,
       why: `Printed ${fmt(r.expectedCents)} but the underlying numbers give ${fmt(r.actualCents)}. The document would ${direction}. Either the quote contains an arithmetic error or there are charges not shown.`,
       page: r.evidence?.[0]?.page,
