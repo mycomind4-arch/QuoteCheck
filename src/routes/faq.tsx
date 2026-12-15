@@ -30,7 +30,7 @@ const questions = [
   ],
   [
     "Which trades are supported?",
-    "The engine includes checks for roofing, HVAC, plumbing, electrical, painting, flooring, remodel/general contracting, windows and doors, and landscaping/hardscape. The depth of trade-specific expectations differs by trade.",
+    "The engine includes industry profiles for roofing, HVAC, plumbing, electrical, painting, flooring, remodeling, windows and doors, landscaping, automotive repair, commercial/property services, professional/technical services, and equipment. The profile is selected from document wording; unfamiliar or ambiguous work falls back to general checks. The depth of trade-specific expectations differs by profile.",
   ],
   [
     "Can I compare multiple bids?",

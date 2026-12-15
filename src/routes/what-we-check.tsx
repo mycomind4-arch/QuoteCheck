@@ -35,7 +35,7 @@ const coreChecks = [
     "Large upfront payments, deposit terms, pressure to sign immediately, unclear change orders and other terms that deserve clarification.",
   ],
   [
-    "Evidence and confidence",
+    "Evidence and traceability",
     "Source passages and page references where text is available, plus a transparent score derived from findings and reconciliation results.",
   ],
 ] as const;
@@ -46,7 +46,7 @@ function WhatWeCheckPage() {
     <InfoPageLayout
       eyebrow="WHAT WE CHECK"
       title="The fine print, the calculations, and the scope between the lines."
-      intro="The engine includes shared checks and trade-specific expectations. Coverage is a useful second read, not a guarantee that every local code, contract term, or construction detail has been verified."
+      intro="The universal analysis engine combines shared document checks with an automatically selected industry profile. It is a useful second read, not a guarantee that every local code, contract term, service standard, or technical detail has been verified."
     >
       <InfoSection title="Core checks">
         <div className="grid gap-4 sm:grid-cols-2">

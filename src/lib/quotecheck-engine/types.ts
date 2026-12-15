@@ -102,6 +102,10 @@ export type TradeKey =
   | "remodel"
   | "windows"
   | "landscaping"
+  | "automotive"
+  | "commercial_services"
+  | "professional_services"
+  | "equipment"
   | "general";
 
 export interface PageText {
