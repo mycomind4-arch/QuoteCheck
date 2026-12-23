@@ -40,7 +40,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Forensic-level analysis of any quote, proposal or estimate. Find hidden costs, missing details and risks before you commit. Private by default: your PDF is analyzed in your browser.",
+          "Evidence-linked review of contractor quotes, proposals and estimates. Check arithmetic, surface scope questions and see the source passages behind findings. Your PDF is analyzed in your browser.",
       },
       { property: "og:title", content: "QuoteCheck — the number is never the whole story" },
       {
@@ -200,8 +200,9 @@ function Index() {
                 The Number on the Quote is <em>Never</em> the Whole Story
               </h1>
               <p>
-                QuoteCheck delivers forensic-level analysis of any quote, proposal or estimate,
-                finding hidden costs, missing details and risks before you commit.
+                Review the numbers, scope and fine print in a contractor estimate. QuoteCheck checks
+                arithmetic and surfaces questions worth asking—while keeping your document on your
+                device.
               </p>
               <div className="hero-actions">
                 <Button size="lg" asChild className="btn-glow">
@@ -230,7 +231,7 @@ function Index() {
                 <li>
                   <Zap size={30} strokeWidth={1.5} />
                   <span>
-                    Fast &amp; Accurate
+                    Evidence-linked
                     <br />
                     Results
                   </span>

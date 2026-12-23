@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "deploy:dry-run": "wrangler deploy --config .output/server/wrangler.json --dry-run",
     "build:dev": "vite build --mode development",
     "preview": "nitro preview",
     "lint": "eslint .",

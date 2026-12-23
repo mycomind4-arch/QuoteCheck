@@ -94,13 +94,27 @@ test("sample report dialog adapts for narrow screens and comparison widths", asy
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await page.waitForLoadState("networkidle");
-    await page.getByRole("button", { name: /open the full apex roofing sample report/i }).click();
+    const sampleReport = page.getByRole("button", {
+      name: /open the full apex roofing sample report/i,
+    });
+    await expect(sampleReport).toBeVisible();
+    await sampleReport.scrollIntoViewIfNeeded();
+    if (await page.evaluate(() => "ontouchstart" in window)) {
+      await sampleReport.tap();
+    } else {
+      const sampleBounds = await sampleReport.boundingBox();
+      if (!sampleBounds) throw new Error("Sample report preview is not measurable.");
+      await page.mouse.click(
+        sampleBounds.x + sampleBounds.width / 2,
+        sampleBounds.y + sampleBounds.height / 2,
+      );
+    }
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute("data-state", "open");
     const bounds = await dialog.boundingBox();
     expect(bounds?.width ?? 0).toBeLessThanOrEqual(width);
     await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
+    await expect(dialog).toHaveCount(0);
   }
 });
 
@@ -110,7 +124,13 @@ test("mobile navigation opens and closes without horizontal overflow", async ({ 
   await page.waitForLoadState("networkidle");
   const menu = page.getByRole("button", { name: "Open menu" });
   await expect(menu).toBeVisible();
-  await menu.click();
+  if (await page.evaluate(() => "ontouchstart" in window)) {
+    await menu.tap();
+  } else {
+    await menu.click();
+  }
+  const closeMenu = page.getByRole("button", { name: "Close menu" });
+  await expect(closeMenu).toHaveAttribute("aria-expanded", "true");
   await expect(
     page
       .getByRole("navigation", { name: "Main navigation" })
@@ -121,6 +141,9 @@ test("mobile navigation opens and closes without horizontal overflow", async ({ 
     .getByRole("link", { name: "Samples" })
     .click();
   await expect(page).toHaveURL(/\/samples$/);
+  // The Samples route uses its own page layout, so the home-page mobile menu
+  // should be unmounted rather than leaving an open menu behind.
+  await expect(page.getByRole("button", { name: "Close menu" })).toHaveCount(0);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -135,9 +158,9 @@ test("PDF upload, original document viewer and evidence search fit phone and tab
   await page.goto("/");
   await page.waitForLoadState("networkidle");
 
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles("qa/synthetic-quotes/02-duplicate-roofing.pdf");
+  const fileInput = page.locator('input[type="file"]');
+  await expect(fileInput).toBeAttached();
+  await fileInput.setInputFiles("qa/synthetic-quotes/02-duplicate-roofing.pdf");
   await expect(page.getByText("02-duplicate-roofing.pdf")).toBeVisible();
   await page.getByRole("button", { name: "Check my quote" }).click();
 
@@ -190,6 +213,19 @@ test("security headers and disabled review endpoint have explicit responses", as
   expect(home.headers()["referrer-policy"]).toBe("strict-origin-when-cross-origin");
   expect(home.headers()["permissions-policy"]).toContain("camera=()");
   expect(home.headers()["strict-transport-security"]).toContain("max-age=31536000");
+  expect(home.headers()["content-security-policy-report-only"]).toContain("default-src 'self'");
+  expect(await home.text()).not.toContain("fonts.googleapis.com");
+
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBeTruthy();
+  expect(sitemap.headers()["content-type"]).toContain("xml");
+  expect(await sitemap.text()).toContain("https://quotecheck.mycomind4.workers.dev/");
+
+  const robots = await request.get("/robots.txt");
+  expect(robots.ok()).toBeTruthy();
+  expect(await robots.text()).toContain(
+    "Sitemap: https://quotecheck.mycomind4.workers.dev/sitemap.xml",
+  );
 
   const post = await request.post("/api/review", { data: {} });
   expect(post.status()).toBe(503);

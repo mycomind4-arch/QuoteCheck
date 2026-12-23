@@ -6,11 +6,14 @@ QuoteCheck uses TanStack Start with Nitro's Cloudflare Workers module preset. Th
 
 Requires Node.js 22 or newer and a Cloudflare account with Workers access.
 
+The deploy:dry-run command packages the generated Worker and public assets without deploying or requiring a Cloudflare login. Confirm its bundle and asset output before requesting a production release. Production deployment is a separate, explicit release action and must only be run after approval.
+
 ```bash
 npm ci
 npm run typecheck
 npm test
 npm run build
+npm run deploy:dry-run
 npx wrangler login
 npx nitro deploy --prebuilt
 ```

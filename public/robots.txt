@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://quotecheck.mycomind4.workers.dev/sitemap.xml

@@ -18,6 +18,12 @@ describe("withSecurityHeaders", () => {
     expect(response.headers.get("Referrer-Policy")).toBe("strict-origin-when-cross-origin");
     expect(response.headers.get("Permissions-Policy")).toContain("camera=()");
     expect(response.headers.get("Strict-Transport-Security")).toContain("max-age=31536000");
+    const csp = response.headers.get("Content-Security-Policy-Report-Only");
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("worker-src 'self' blob:");
+    expect(csp).toContain("wasm-unsafe-eval");
+    expect(csp).not.toContain("fonts.googleapis.com");
+    expect(csp).not.toContain("fonts.gstatic.com");
     await expect(response.json()).resolves.toEqual({ ok: true });
   });
 
